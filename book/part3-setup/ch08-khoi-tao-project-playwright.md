@@ -55,6 +55,8 @@ positive) khi mở file trong `playwright-tests/`. Thêm `tsconfig.json` (kèm `
 
 ### `playwright.config.ts` — trung tâm điều khiển
 
+Đây là cấu hình minh họa cho project mới do bạn tạo, **không phải** file cuối cùng trong repo sách. Bản repo chạy tuần tự cho các bài chia sẻ tài khoản demo, sau đó Chương 23 mới mô tả cách tách dữ liệu để chạy song song.
+
 ```ts
 export default defineConfig({
   testDir: "./tests",          // Playwright tìm file test.spec.ts trong thư mục này
@@ -80,18 +82,22 @@ chạy chúng — không cần khai báo thủ công file nào cần chạy.
 
 ## 8.3. Chạy test đầu tiên
 
+Bạn chỉ cần trả lời một câu hỏi: **máy có mở được Chromium và nhìn thấy một tiêu đề không?** Dùng đúng một file để lỗi browser không bị lẫn với lỗi login hoặc visual snapshot.
+
+**Nếu theo repo sách:** mở terminal tại root repo đã clone. Bộ cấu hình cuối có `webServer` và global setup dùng demo app của Chương 9, kể cả khi chỉ lọc bài smoke. Cài cả hai gói trước:
+
 ```bash
-cd code/playwright-tests
-npm test
+cd code/demo-app
+npm ci
+cd ../playwright-tests
+npm ci
+npx playwright install chromium
+npx playwright test tests/ch08-smoke.spec.ts --project=chromium
 ```
 
-Output mong đợi:
+Kết quả cần thấy là **1 passed**; thời gian phụ thuộc máy. Nếu cài trên Linux và gặp thông báo thiếu thư viện hệ thống, xem [hướng dẫn browser chính thức](https://playwright.dev/docs/browsers#install-system-dependencies). Để chạy **toàn bộ** bộ test sau Chương 24, cài thêm Firefox và WebKit: `npx playwright install chromium firefox webkit`.
 
-```
-Running 1 test using 1 worker
-
-  1 passed (21.9s)
-```
+**Nếu dùng project tự tạo ở mục 8.1:** lưu test bên dưới thành `tests/ch08-smoke.spec.ts` rồi chạy cùng lệnh lọc. Ví dụ này chỉ dùng HTML nội tuyến, không cần demo app hay website bên ngoài.
 
 Nội dung `tests/ch08-smoke.spec.ts` — test đơn giản nhất có thể, chỉ để xác nhận cài đặt thành
 công, chưa dùng tới demo app (sẽ có ở Chương 9):
@@ -100,8 +106,8 @@ công, chưa dùng tới demo app (sẽ có ở Chương 9):
 import { test, expect } from "@playwright/test";
 
 test("Playwright đã cài đặt và chạy được", async ({ page }) => {
-  await page.goto("https://playwright.dev/");
-  await expect(page).toHaveTitle(/Playwright/);
+  await page.setContent('<main><h1>Xin chào Playwright</h1></main>');
+  await expect(page.getByRole("heading", { name: "Xin chào Playwright" })).toBeVisible();
 });
 ```
 

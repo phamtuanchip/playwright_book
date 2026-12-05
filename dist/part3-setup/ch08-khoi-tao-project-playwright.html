@@ -59,6 +59,7 @@ positive) khi mở file trong <code>playwright-tests/</code>. Thêm <code>tsconf
 đúng vấn đề này — đã xác nhận toàn bộ code trong <code>playwright-tests/</code> type-check sạch ở
 <strong><code>strict: true</code></strong>, kể cả sau khi thêm tới Chương 30.</p>
 <h3><code>playwright.config.ts</code> — trung tâm điều khiển</h3>
+<p>Đây là cấu hình minh họa cho project mới do bạn tạo, <strong>không phải</strong> file cuối cùng trong repo sách. Bản repo chạy tuần tự cho các bài chia sẻ tài khoản demo, sau đó Chương 23 mới mô tả cách tách dữ liệu để chạy song song.</p>
 <pre><code class="language-ts">export default defineConfig({
   testDir: &quot;./tests&quot;,          // Playwright tìm file test.spec.ts trong thư mục này
   fullyParallel: true,         // các file test chạy song song để nhanh hơn
@@ -78,21 +79,24 @@ hiểu: <strong>file này là nơi tập trung mọi cấu hình chạy test</st
 <p>Playwright Test tự động tìm mọi file khớp pattern <code>*.spec.ts</code> (hoặc <code>.test.ts</code>) trong <code>testDir</code> và
 chạy chúng — không cần khai báo thủ công file nào cần chạy.</p>
 <h2>8.3. Chạy test đầu tiên</h2>
-<pre><code class="language-bash">cd code/playwright-tests
-npm test
+<p>Bạn chỉ cần trả lời một câu hỏi: <strong>máy có mở được Chromium và nhìn thấy một tiêu đề không?</strong> Dùng đúng một file để lỗi browser không bị lẫn với lỗi login hoặc visual snapshot.</p>
+<p><strong>Nếu theo repo sách:</strong> mở terminal tại root repo đã clone. Bộ cấu hình cuối có <code>webServer</code> và global setup dùng demo app của Chương 9, kể cả khi chỉ lọc bài smoke. Cài cả hai gói trước:</p>
+<pre><code class="language-bash">cd code/demo-app
+npm ci
+cd ../playwright-tests
+npm ci
+npx playwright install chromium
+npx playwright test tests/ch08-smoke.spec.ts --project=chromium
 </code></pre>
-<p>Output mong đợi:</p>
-<pre><code>Running 1 test using 1 worker
-
-  1 passed (21.9s)
-</code></pre>
+<p>Kết quả cần thấy là <strong>1 passed</strong>; thời gian phụ thuộc máy. Nếu cài trên Linux và gặp thông báo thiếu thư viện hệ thống, xem <a href="https://playwright.dev/docs/browsers#install-system-dependencies">hướng dẫn browser chính thức</a>. Để chạy <strong>toàn bộ</strong> bộ test sau Chương 24, cài thêm Firefox và WebKit: <code>npx playwright install chromium firefox webkit</code>.</p>
+<p><strong>Nếu dùng project tự tạo ở mục 8.1:</strong> lưu test bên dưới thành <code>tests/ch08-smoke.spec.ts</code> rồi chạy cùng lệnh lọc. Ví dụ này chỉ dùng HTML nội tuyến, không cần demo app hay website bên ngoài.</p>
 <p>Nội dung <code>tests/ch08-smoke.spec.ts</code> — test đơn giản nhất có thể, chỉ để xác nhận cài đặt thành
 công, chưa dùng tới demo app (sẽ có ở Chương 9):</p>
 <pre><code class="language-ts">import { test, expect } from &quot;@playwright/test&quot;;
 
 test(&quot;Playwright đã cài đặt và chạy được&quot;, async ({ page }) =&gt; {
-  await page.goto(&quot;https://playwright.dev/&quot;);
-  await expect(page).toHaveTitle(/Playwright/);
+  await page.setContent('&lt;main&gt;&lt;h1&gt;Xin chào Playwright&lt;/h1&gt;&lt;/main&gt;');
+  await expect(page.getByRole(&quot;heading&quot;, { name: &quot;Xin chào Playwright&quot; })).toBeVisible();
 });
 </code></pre>
 <p>Xem báo cáo HTML chi tiết (ảnh chụp, timeline...) bằng:</p>

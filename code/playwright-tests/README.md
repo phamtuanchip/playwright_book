@@ -7,10 +7,18 @@ file nào tương ứng chương nào.
 
 ## Cài đặt (một lần)
 
+Bắt đầu tại root repo đã clone, dùng Node.js 24 LTS để khớp CI:
+
 ```bash
-npm install
+cd code/demo-app
+npm ci
+cd ../playwright-tests
+npm ci
 npx playwright install chromium
+npx playwright test tests/ch08-smoke.spec.ts --project=chromium
 ```
+
+Bài smoke xác nhận một trình duyệt chạy được. Nó không truy cập website ngoài, nhưng cấu hình chung vẫn tự mở demo app cục bộ và chạy global setup. Muốn chạy toàn bộ project bên dưới, trước hết cài cả ba engine: `npx playwright install chromium firefox webkit`. Xem [cách cài phụ thuộc hệ thống](https://playwright.dev/docs/browsers#install-system-dependencies) nếu Linux báo thiếu thư viện.
 
 ## Chạy test
 

@@ -47,6 +47,8 @@ npm -v     # ví dụ: 10.9.2
 
 Nếu lệnh báo "command not found" / "không được nhận dạng", xem mục Lỗi thường gặp bên dưới.
 
+**Chọn phiên bản để học (đối chiếu 05/12/2026).** Dùng Node.js **24 LTS** để theo đúng phiên bản lớn trong CI của repo. [Playwright hiện hỗ trợ](https://playwright.dev/docs/intro#system-requirements) các dòng 22.x, 24.x và 26.x ở phiên bản cập nhật; điều đó không có nghĩa dòng mới nhất luôn phù hợp với mọi dependency mà sách khóa trong lockfile. Nếu máy còn Node.js 20 từ khóa học cũ, dòng này [đã hết hỗ trợ](https://nodejs.org/en/about/eol), không nên dùng cho môi trường mới.
+
 ## 7.2. npm — trình quản lý package
 
 **npm** (Node Package Manager) đi kèm sẵn khi cài Node.js, dùng để cài và quản lý các thư viện

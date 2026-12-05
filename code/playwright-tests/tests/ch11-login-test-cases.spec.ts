@@ -6,7 +6,8 @@ import { test, expect } from "@playwright/test";
 // assertions (expect tự động chờ, không cần waitForTimeout — xem lại Vấn đề 1, Chương 6).
 
 test.beforeEach(async ({ request, page }) => {
-  await request.post("/api/test/reset");
+  const reset = await request.post("/api/test/reset");
+  expect(reset.ok(), "demo app phải reset được dữ liệu trước mỗi bài").toBe(true);
   await page.goto("/login");
 });
 

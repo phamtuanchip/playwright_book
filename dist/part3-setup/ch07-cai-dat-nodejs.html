@@ -45,6 +45,7 @@ sudo apt install -y nodejs
 npm -v     # ví dụ: 10.9.2
 </code></pre>
 <p>Nếu lệnh báo &quot;command not found&quot; / &quot;không được nhận dạng&quot;, xem mục Lỗi thường gặp bên dưới.</p>
+<p><strong>Chọn phiên bản để học (đối chiếu 05/12/2026).</strong> Dùng Node.js <strong>24 LTS</strong> để theo đúng phiên bản lớn trong CI của repo. <a href="https://playwright.dev/docs/intro#system-requirements">Playwright hiện hỗ trợ</a> các dòng 22.x, 24.x và 26.x ở phiên bản cập nhật; điều đó không có nghĩa dòng mới nhất luôn phù hợp với mọi dependency mà sách khóa trong lockfile. Nếu máy còn Node.js 20 từ khóa học cũ, dòng này <a href="https://nodejs.org/en/about/eol">đã hết hỗ trợ</a>, không nên dùng cho môi trường mới.</p>
 <h2>7.2. npm — trình quản lý package</h2>
 <p><strong>npm</strong> (Node Package Manager) đi kèm sẵn khi cài Node.js, dùng để cài và quản lý các thư viện
 (package) của project — bao gồm chính Playwright.</p>

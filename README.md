@@ -6,6 +6,10 @@ bản, đi từ khái niệm QA nền tảng trong SDLC đến làm chủ Playwr
 AI + MCP/Browser automation. Mỗi chương kèm ví dụ/code mẫu chạy được.
 
 
+Kiểm tra nhanh sách: `npm ci`, `npm run build` và `npm test` tại root. Bộ này chỉ
+kiểm tra nguồn và HTML. Để chạy ví dụ Playwright, mở [hướng dẫn chạy bài đầu tiên](code/playwright-tests/README.md).
+Giữ PDF phát hành hiện tại nếu chỉ cập nhật HTML.
+
 ## 1. Mục tiêu & đối tượng độc giả
 
 - Dạy automation testing bằng Playwright từ cơ bản đến nâng cao.
