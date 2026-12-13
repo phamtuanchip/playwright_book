@@ -175,3 +175,11 @@ th { background: var(--bg-alt); }
   .sidebar.open { transform: translateX(0); }
   .content { margin-left: 0; padding: 4rem 1.25rem 3rem; }
 }
+
+/* Màn hình hẹp: nội dung không tràn ngang; bảng và sơ đồ rộng tự cuộn trong khung */
+@media (max-width: 900px) {
+  .content { min-width: 0; overflow-wrap: break-word; }
+  .content table { display: block; overflow-x: auto; }
+  .content :not(pre) > code { overflow-wrap: anywhere; }
+  .content pre.mermaid { overflow-x: auto; }
+}
