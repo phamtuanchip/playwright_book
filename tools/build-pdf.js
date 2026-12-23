@@ -1,4 +1,5 @@
-// Build script: book/*.md -> dist/automation-testing-voi-playwright.pdf
+// Build script: book/*.md -> release/automation-testing-voi-playwright.pdf
+// Không ghi vào dist/: bản PDF đã phát hành ở đó phải giữ nguyên. CI chỉ chạy script này khi có tag.
 // Gộp toàn bộ chương thành MỘT trang HTML dài (bìa + mục lục + từng chương ngắt
 // trang), dùng Puppeteer (Chromium headless) render Mermaid/highlight.js rồi in
 // ra PDF — không cần Pandoc/LaTeX, tái sử dụng đúng nguồn Markdown như bản HTML.
@@ -11,9 +12,9 @@ const MarkdownIt = require("markdown-it");
 
 const ROOT = path.resolve(__dirname, "..");
 const BOOK_DIR = path.join(ROOT, "book");
-const DIST_DIR = path.join(ROOT, "dist");
+const OUT_DIR = path.join(ROOT, "release");
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(BOOK_DIR, "manifest.json"), "utf8"));
-const PDF_PATH = path.join(DIST_DIR, "automation-testing-voi-playwright.pdf");
+const PDF_PATH = path.join(OUT_DIR, "automation-testing-voi-playwright.pdf");
 
 const md = new MarkdownIt({ html: true, linkify: true, typographer: false });
 
@@ -132,7 +133,7 @@ async function main() {
     // của SVG chỉ chốt sau một vài khung hình).
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    fs.mkdirSync(DIST_DIR, { recursive: true });
+    fs.mkdirSync(OUT_DIR, { recursive: true });
     await page.pdf({
       path: PDF_PATH,
       format: "A4",

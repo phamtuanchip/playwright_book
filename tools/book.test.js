@@ -3,7 +3,9 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
+const { cleanDist } = require("./build.js");
 
 const root = path.join(__dirname, "..");
 const book = path.join(root, "book");
@@ -34,5 +36,45 @@ test("Bản HTML có trang chủ và trang từng chương", () => {
     const html = fs.readFileSync(path.join(dist, page), "utf8");
     assert.match(html, /<html\s+lang="vi">/, `Thiếu ngôn ngữ tiếng Việt: ${page}`);
     assert.match(html, /<h1(?:\s+[^>]*)?>[^<]/i, `Thiếu tiêu đề HTML: ${page}`);
+  }
+});
+
+test("Liên kết và asset nội bộ trong HTML trỏ tới file có thật", () => {
+  const site = "https://phamtuanchip.github.io/playwright_book/";
+  const pages = ["index.html", ...entries.map(({ chapter, dir }) => `${dir}/${chapter.slug}.html`)];
+  const broken = [];
+  let checked = 0;
+  for (const page of pages) {
+    const file = path.join(dist, page);
+    const html = fs.readFileSync(file, "utf8");
+    for (const [, raw] of html.matchAll(/<(?:a|link|script|img)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
+      const own = raw.startsWith(site);
+      if (!own && /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(raw)) continue;
+      const [target, hash] = (own ? raw.slice(site.length) : raw).split("#");
+      const base = own ? dist : path.dirname(file);
+      let full = target || own ? path.resolve(base, decodeURIComponent(target)) : file;
+      if (fs.existsSync(full) && fs.statSync(full).isDirectory()) full = path.join(full, "index.html");
+      checked++;
+      if (!fs.existsSync(full)) broken.push(`${page} -> ${raw}`);
+      else if (hash && !fs.readFileSync(full, "utf8").includes(`id="${hash}"`)) {
+        broken.push(`${page} -> ${raw} (thiếu anchor)`);
+      }
+    }
+  }
+  assert.ok(checked > entries.length, "Không tìm thấy liên kết nào để kiểm tra");
+  assert.deepEqual(broken, []);
+});
+
+test("Dọn dist trước khi build không xóa PDF phát hành", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "playwright-book-"));
+  try {
+    fs.writeFileSync(path.join(dir, "book.pdf"), "ban-phat-hanh");
+    fs.writeFileSync(path.join(dir, "cu.html"), "cũ");
+    fs.mkdirSync(path.join(dir, "part-cu"));
+    cleanDist(dir);
+    assert.deepEqual(fs.readdirSync(dir), ["book.pdf"]);
+    assert.equal(fs.readFileSync(path.join(dir, "book.pdf"), "utf8"), "ban-phat-hanh");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

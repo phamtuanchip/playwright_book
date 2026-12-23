@@ -205,12 +205,23 @@ function copyAssets() {
   fs.copyFileSync(cssSrc, cssOut);
 }
 
+// Dọn HTML/asset cũ nhưng giữ PDF phát hành: PDF chỉ được dựng lại khi có tag phiên bản.
+function cleanDist(dir = DIST_DIR) {
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir)) {
+    if (name.toLowerCase().endsWith(".pdf")) continue;
+    fs.rmSync(path.join(dir, name), { recursive: true, force: true });
+  }
+}
+
 function main() {
-  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+  cleanDist();
   copyAssets();
   flatChapters.forEach(buildChapterPage);
   buildIndex();
   console.log(`Đã build ${flatChapters.length} chương vào ${path.relative(ROOT, DIST_DIR)}/`);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { cleanDist };

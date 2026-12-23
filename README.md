@@ -59,7 +59,7 @@ playwright_book/
 │   ├── mcp-basics/              # Chương 27: MCP server/client tối giản, chạy được thật
 │   └── playwright-mcp-demo/     # Chương 28: điều khiển demo-app qua @playwright/mcp thật
 ├── tools/                     # Script build HTML (build.js+style.css) và PDF (build-pdf.js+pdf-style.css)
-├── dist/                      # HTML + PDF đã build (commit sẵn) — chạy `npm run build:all` để sinh lại
+├── dist/                      # HTML đã build (`npm run build` để sinh lại) + PDF đã phát hành (giữ nguyên)
 └── README.md                  # File kế hoạch này
 ```
 
@@ -128,7 +128,9 @@ dụng đúng pipeline đã kiểm chứng.
 - **Đã chốt và hoạt động cho PDF**: `npm run build:pdf` (`tools/build-pdf.js`, thích ứng từ
   `android_book`) gộp toàn bộ 33 chương thành một trang HTML dài (bìa + mục lục + phần chia phần +
   từng chương ngắt trang), dùng Puppeteer render Mermaid/highlight.js rồi in ra
-  `dist/automation-testing-voi-playwright.pdf` — không cần Pandoc/LaTeX. `npm run build:all` chạy
-  cả hai bước HTML + PDF.
+  `release/automation-testing-voi-playwright.pdf` (không commit) — không cần Pandoc/LaTeX.
+  `npm run build:all` chạy cả hai bước HTML + PDF. PDF đã phát hành trong `dist/` được giữ nguyên.
+- **Phát hành tự động**: merge vào `main` thì `pages.yml` build, test rồi đưa HTML lên GitHub Pages.
+  Chỉ khi đẩy tag phiên bản (`v1.1.0`...) thì `release-pdf.yml` mới dựng PDF và đính vào GitHub Release.
 - **EPUB**: chưa làm — theo đúng thứ tự ưu tiên đã chốt (HTML → PDF → EPUB), để làm sau.
 
