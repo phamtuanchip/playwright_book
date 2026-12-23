@@ -10,6 +10,14 @@
 > được xây dần qua toàn bộ Phần IV–VI của sách (đọc `README.md` trong đó để hiểu vì sao đây là
 > MỘT project chung, không tách riêng theo từng chương như Phần I–II).
 
+## Câu chuyện: test đầu tiên nên nhàm chán
+
+Hà háo hức muốn viết ngay test đăng nhập. Chị Ngân ngăn lại: "Viết một test chắc chắn pass trước đã."
+
+Hà thấy phí thời gian, nhưng vẫn làm: mở một trang, kiểm tra tiêu đề. Test đỏ. Không phải vì test sai, mà vì cô chưa tải trình duyệt cho Playwright. Nếu bắt đầu bằng test đăng nhập 30 dòng, cô đã đi tìm lỗi trong 30 dòng đó.
+
+Test đầu tiên không kiểm tra sản phẩm. Nó kiểm tra **đồ nghề**. Khi nó xanh, mọi lỗi sau này là lỗi của thứ bạn vừa viết thêm.
+
 ## 8.1. Khởi tạo project
 
 Cách nhanh nhất để bắt đầu một project Playwright mới:
@@ -117,6 +125,19 @@ Xem báo cáo HTML chi tiết (ảnh chụp, timeline...) bằng:
 npm run report
 ```
 
+## Góc chuyên sâu: Playwright tìm test như thế nào?
+
+Khi bạn gõ `npx playwright test`, trước khi mở trình duyệt nào, Playwright đi qua mấy bước:
+
+1. **Đọc config** ở thư mục hiện tại. Chạy lệnh sai thư mục thì không thấy config, và mọi thiết lập như `baseURL` đều mất.
+2. **Tìm file** trong `testDir`, mặc định khớp tên `*.spec.ts` hoặc `*.test.ts` (và các đuôi JavaScript tương ứng). Đặt tên `login.ts` thì file không được chạy, cũng không có cảnh báo.
+3. **Nạp file** để biết có những test nào. Code nằm *ngoài* `test(...)` chạy ngay ở bước này, vì vậy đừng gọi mạng hay tạo dữ liệu ở đầu file.
+4. **Chia test cho worker.** Mỗi worker là một tiến trình Node riêng và nạp lại file, nên biến toàn cục không chia sẻ được giữa các worker.
+
+`npx playwright test --list` dừng sau bước 3: in danh sách mà không chạy. Đây là cách nhanh nhất để trả lời "sao test của tôi không chạy?".
+
+Tham số sau lệnh là **biểu thức chính quy so với đường dẫn**, không phải tên file chính xác. `npx playwright test ch1` sẽ chạy cả ch11, ch12, ch13.
+
 ## Bài tập
 
 1. Chạy `npm test` trong `code/playwright-tests/`, xác nhận thấy `1 passed`.
@@ -124,6 +145,24 @@ npm run report
 3. Chạy `npm run report`, mở báo cáo HTML, tìm phần hiển thị thời gian chạy của test.
 4. Mở `playwright.config.ts`, thử đổi `testDir` thành `"./tests-khac"` (thư mục không tồn tại),
    chạy lại `npm test` — quan sát thông báo lỗi, rồi đổi lại như cũ.
+
+## Lời giải tham khảo
+
+> **Đính chính.** Repo hiện chứa test của cả sách, nên `npm test` chạy tất cả chứ không phải `1 passed`. Muốn thấy đúng một test, chạy riêng file của chương này như dưới đây. File đó giờ dựng trang nhỏ ngay trong test, không truy cập playwright.dev, nên chạy được cả khi mất mạng.
+
+**Bài 1.**
+
+```bash
+npm test -- ch08
+```
+
+Một test pass. Từ Chương 26, repo dùng thêm reporter tự viết, nên dòng kết quả là `[SimpleReporter] Xong: passed` thay cho `1 passed`.
+
+**Bài 2.** Cửa sổ Chromium mở lên rồi đóng rất nhanh. Muốn nhìn kịp, dùng `npm run test:ui` hoặc `npm run test:debug` (Chương 17), đừng thêm lệnh chờ vào test.
+
+**Bài 3.** Thời gian nằm bên phải tên mỗi test ở trang danh sách. Bấm vào test để thấy thời gian của từng bước.
+
+**Bài 4.** Playwright báo `No tests found` và kết thúc với mã lỗi 1. Mã lỗi đó quan trọng: nhờ nó, CI sẽ đỏ khi ai đó đổi nhầm đường dẫn, thay vì báo xanh cho một bộ test rỗng.
 
 ## Lỗi thường gặp
 

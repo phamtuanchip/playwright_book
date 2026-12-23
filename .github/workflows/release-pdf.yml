@@ -1,0 +1,38 @@
+name: Release PDF
+# PDF chỉ được dựng khi đẩy tag phiên bản, ví dụ v1.1.0. Đẩy lên main chỉ cập nhật HTML.
+on:
+  push:
+    tags: ["v[0-9]*"]
+permissions:
+  contents: write
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Cài font tiếng Việt và emoji
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-core fonts-noto-color-emoji
+      - name: Cho phép sandbox của Chromium trên Ubuntu
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: npm run build:pdf
+      # Không dùng --clobber: PDF của phiên bản đã phát hành không bao giờ bị ghi đè.
+      - name: Đính PDF vào GitHub Release của tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          pdf="release/automation-testing-voi-playwright-$TAG.pdf"
+          mv release/automation-testing-voi-playwright.pdf "$pdf"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$pdf"
+          else
+            gh release create "$TAG" "$pdf" --verify-tag --title "$TAG" --generate-notes
+          fi

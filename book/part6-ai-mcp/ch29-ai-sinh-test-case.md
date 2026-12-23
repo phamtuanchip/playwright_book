@@ -12,6 +12,14 @@
 > `tests/ch29-self-healing.spec.ts` (self-healing, đã kiểm chứng 3/3 pass) và
 > `code/playwright-mcp-demo/generate-test-skeleton.js` (sinh test từ snapshot, đã chạy thật).
 
+## Câu chuyện: 50 test trong một buổi chiều
+
+Phúc khoe: "Em nhờ AI sinh được 50 test chiều nay!" Hà mở ra đọc. Mười test kiểm cùng một việc với tên khác nhau. Vài test mong đợi thông báo "Invalid credentials", trong khi app viết tiếng Việt. Và không test nào hỏi: sai mật khẩu năm lần thì sao?
+
+Cô giữ lại mười hai test, sửa tám, viết thêm ba. Tổng cộng mất một giờ, vẫn nhanh hơn viết từ đầu.
+
+"Vậy AI viết test được không?" Phúc hỏi. "Được," Hà đáp, "miễn là mình biết test nào đáng giữ." Phần "biết" ấy là 28 chương vừa qua.
+
 ## 29.1. AI sinh test case — cơ chế bên dưới là gì?
 
 Các công cụ "AI sinh test case" (nhiều công cụ thương mại quảng cáo tính năng này) về bản chất làm
@@ -112,6 +120,27 @@ cũ nhất (dựa trên vị trí, text xung quanh, vai trò...) mà không cầ
 lược dự phòng cụ thể đó. Đây là điểm khác biệt cốt lõi — không phải "có AI hay không" một cách mơ
 hồ, mà là "cần con người lường trước tình huống, hay để hệ thống tự suy luận tình huống mới".
 
+## Góc chuyên sâu: tự chữa lành hay tự che giấu?
+
+Hãy tưởng tượng nút "Xoá tài khoản" bị đổi chỗ với nút "Lưu". Locator cũ hỏng, công cụ tự chữa tìm nút gần giống nhất rồi bấm. Test xanh. Nhưng nó vừa bấm nhầm nút, và không ai được báo.
+
+Tự chữa lành an toàn khi có đủ ba điều:
+
+1. **Luôn để lại dấu vết.** `resilientLocate` trả về `strategyUsed`. Hãy ghi nó vào báo cáo khi phải dùng phương án dự phòng, để có người quay lại sửa locator:
+
+   ```ts
+   if (strategyUsed !== "id") {
+     test.info().annotations.push({ type: "self-healed", description: strategyUsed });
+   }
+   ```
+
+2. **Chỉ chữa cách tìm, không chữa điều kiện đúng.** Kết quả mong đợi không bao giờ được tự sửa cho khớp với thực tế.
+3. **Kiểm lại đúng phần tử.** Sau khi tìm được, assert một đặc điểm của nó, như lời giải bài 3 kiểm `type="email"`.
+
+Còn một chi phí dễ quên: mỗi phương án hỏng phải chờ hết giờ mới sang phương án sau. Ba phương án, mỗi cái 2 giây, thì một ô nhập có thể mất 4 giây trước khi bắt đầu. Playwright có sẵn cách nhanh hơn cho trường hợp đơn giản: `page.locator("#email").or(page.getByLabel("Email"))` chờ cả hai cùng lúc. Lưu ý là nếu cả hai khớp **hai phần tử khác nhau**, nó sẽ báo lỗi vì nhập nhằng.
+
+**Khi review test do AI sinh**, hỏi thêm một câu ngoài bốn câu ở Chương 6: kết quả mong đợi này lấy từ **yêu cầu**, hay lấy từ những gì app đang làm? AI nhìn vào app nên dễ chép lại cả lỗi hiện có thành "kết quả đúng".
+
 ## Bài tập
 
 1. Chạy `cd code/playwright-tests && npm test -- ch29-self-healing`, xác nhận 3/3 pass.
@@ -123,6 +152,26 @@ hồ, mà là "cần con người lường trước tình huống, hay để h�
    `getByLabel`.
 4. Viết ra (không cần code) một tình huống mà `resilientLocate` **không** đủ để xử lý — tình huống
    đó cần loại "self-healing" nào (dựa AI thật) để giải quyết?
+
+## Lời giải tham khảo
+
+**Bài 1.** 3 test pass. Test đầu mất hơn 2 giây, đúng bằng thời gian chờ phương án thứ nhất hỏng.
+
+**Bài 2.** Bản tự sinh liệt kê được các ô, nút, checkbox và dropdown có tên. Phần còn thiếu so với `ProfilePage.ts` và test đi kèm:
+
+- Không đăng nhập trước. `/profile` cần phiên đăng nhập, mà công cụ mở trang bằng trình duyệt trống, nên khung sinh ra thực chất là của trang **`/login`**. Đây là lỗi đáng nhớ nhất: công cụ không báo gì cả.
+- Giá trị đều là "TODO", dropdown và checkbox chỉ là ghi chú.
+- Không có upload ảnh, không tải lại trang để kiểm dữ liệu đã lưu, không có assertion nào.
+
+Muốn có khung đúng trang, thêm các bước đăng nhập của `demo.js` vào trước khi điều hướng.
+
+**Bài 3.** File chạy được trong repo:
+
+{{code:code/playwright-tests/solutions/ch29-ba-chien-luoc.spec.ts}}
+
+Demo app chưa có `data-testid`, nên phương án thứ hai cũng hỏng và phương án thứ ba được dùng.
+
+**Bài 4.** Ví dụ: form đăng nhập được tách thành hai bước, nhập email, bấm Tiếp tục, rồi mới thấy ô mật khẩu. Không locator dự phòng nào cứu được, vì **luồng** đã đổi chứ không phải địa chỉ của phần tử. Cần một hệ thống hiểu mục đích "đăng nhập" và tự lập lại các bước. Dù vậy, thay đổi cỡ này nên để con người quyết định: có thể luồng mới mới là đúng, cũng có thể nó là lỗi.
 
 ## Lỗi thường gặp
 

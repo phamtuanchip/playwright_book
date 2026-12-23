@@ -33,3 +33,4 @@ Bộ test case đăng nhập (Chương 1) có 10 test case: TC-01, TC-02, ..., T
 
 - `server.js` — MCP server, expose `count_login_test_cases` và `get_test_case_detail`.
 - `client.js` — MCP client, đóng vai một AI agent: kết nối, liệt kê tool, gọi tool.
+- `solution-list-bugs.js` — lời giải bài 2 Chương 27, chưa gắn sẵn vào `server.js`.

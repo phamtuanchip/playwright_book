@@ -1,198 +1,1150 @@
 <!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2. Các loại kiểm thử: Manual vs Automation, Unit / Integration / E2E / Regression — Automation Testing với Playwright</title>
-<link rel="stylesheet" href="../assets/style.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
-</head>
-<body>
-<button class="nav-toggle" id="navToggle" aria-label="Mở/đóng mục lục">☰</button>
-<nav class="sidebar"><div class="sidebar-title"><a href="../index.html">Automation Testing với Playwright</a></div><div class="sidebar-part"><div class="sidebar-part-title">Phần I — Nền tảng QA trong SDLC</div><ul><li class=""><a href="./ch01-sdlc.html">1. SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm</a></li><li class="active"><a href="./ch02-loai-kiem-thu.html">2. Các loại kiểm thử: Manual vs Automation, Unit / Integration / E2E / Regression</a></li><li class=""><a href="./ch03-test-case-plan-bug.html">3. Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết</a></li></ul></div><div class="sidebar-part"><div class="sidebar-part-title">Phần II — Vai trò QA &amp; Automation QA</div><ul><li class=""><a href="../part2-qa-roles/ch04-pqa-fqa-tqa.html">4. PQA (Product QA), FQA (Functional QA), TQA (Test/Technical QA) — phân biệt &amp; trách nhiệm</a></li><li class=""><a href="../part2-qa-roles/ch05-automation-qa-la-gi.html">5. Automation QA là gì? Khi nào nên tự động hoá, khi nào không</a></li><li class=""><a href="../part2-qa-roles/ch06-ky-nang-automation-qa.html">6. Kỹ năng &amp; tư duy cần có của một Automation QA Engineer</a></li></ul></div><div class="sidebar-part"><div class="sidebar-part-title">Phần III — Cài đặt môi trường</div><ul><li class=""><a href="../part3-setup/ch07-cai-dat-nodejs.html">7. Cài đặt Node.js, quản lý package (npm/pnpm), VS Code &amp; extension hữu ích</a></li><li class=""><a href="../part3-setup/ch08-khoi-tao-project-playwright.html">8. Khởi tạo project Playwright, cấu trúc thư mục project</a></li><li class=""><a href="../part3-setup/ch09-demo-app.html">9. Giới thiệu demo app dùng xuyên suốt sách</a></li></ul></div><div class="sidebar-part"><div class="sidebar-part-title">Phần IV — Playwright cơ bản</div><ul><li class=""><a href="../part4-playwright-basics/ch10-playwright-la-gi.html">10. Playwright là gì? Kiến trúc, so sánh nhanh với Selenium/Cypress</a></li><li class=""><a href="../part4-playwright-basics/ch11-locators-actions-assertions.html">11. Test đầu tiên: Locators, Actions, Assertions</a></li><li class=""><a href="../part4-playwright-basics/ch12-cau-truc-test.html">12. Cấu trúc test: test, describe, hooks (beforeEach/afterEach)</a></li><li class=""><a href="../part4-playwright-basics/ch13-form-input-upload.html">13. Làm việc với form, input, dropdown, upload file</a></li><li class=""><a href="../part4-playwright-basics/ch14-auto-waiting-network.html">14. Auto-waiting, xử lý bất đồng bộ, network</a></li><li class=""><a href="../part4-playwright-basics/ch15-page-object-model.html">15. Page Object Model (POM) — tổ chức code test dễ bảo trì</a></li><li class=""><a href="../part4-playwright-basics/ch16-fixtures-co-ban.html">16. Fixtures cơ bản, tái sử dụng logic test</a></li><li class=""><a href="../part4-playwright-basics/ch17-debug-trace-viewer.html">17. Debug: Trace Viewer, UI Mode, --debug, codegen</a></li><li class=""><a href="../part4-playwright-basics/ch18-reporting.html">18. Reporting: HTML reporter, tích hợp Allure</a></li><li class=""><a href="../part4-playwright-basics/ch19-cicd-github-actions.html">19. CI/CD: chạy Playwright trên GitHub Actions</a></li></ul></div><div class="sidebar-part"><div class="sidebar-part-title">Phần V — Playwright nâng cao</div><ul><li class=""><a href="../part5-playwright-advanced/ch20-api-testing.html">20. API testing với request context (kết hợp UI + API test)</a></li><li class=""><a href="../part5-playwright-advanced/ch21-visual-testing.html">21. Visual testing / so sánh screenshot</a></li><li class=""><a href="../part5-playwright-advanced/ch22-auth-storage-state.html">22. Authentication &amp; storage state (test app có đăng nhập)</a></li><li class=""><a href="../part5-playwright-advanced/ch23-song-song-sharding.html">23. Chạy song song, sharding, tối ưu tốc độ test suite</a></li><li class=""><a href="../part5-playwright-advanced/ch24-cross-browser-mobile.html">24. Cross-browser testing &amp; mobile emulation</a></li><li class=""><a href="../part5-playwright-advanced/ch25-component-testing.html">25. Component testing với Playwright</a></li><li class=""><a href="../part5-playwright-advanced/ch26-custom-fixtures-nang-cao.html">26. Custom fixtures nâng cao, viết plugin/reporter riêng</a></li></ul></div><div class="sidebar-part"><div class="sidebar-part-title">Phần VI — Nâng cao: AI + MCP / Browser Automation</div><ul><li class=""><a href="../part6-ai-mcp/ch27-mcp-la-gi.html">27. Model Context Protocol (MCP) là gì, vì sao liên quan đến automation test</a></li><li class=""><a href="../part6-ai-mcp/ch28-playwright-mcp-server.html">28. Playwright MCP server — để AI agent điều khiển trình duyệt</a></li><li class=""><a href="../part6-ai-mcp/ch29-ai-sinh-test-case.html">29. Kết hợp AI sinh test case, self-healing test khi UI thay đổi</a></li><li class=""><a href="../part6-ai-mcp/ch30-case-study.html">30. Case study thực tế: xây pipeline test bán tự động với AI + Playwright</a></li></ul></div><div class="sidebar-part"><div class="sidebar-part-title">Phụ lục</div><ul><li class=""><a href="../part7-appendix/appendix-a-best-practices.html">Phụ lục A — Best practices &amp; checklist automation test</a></li><li class=""><a href="../part7-appendix/appendix-b-loi-thuong-gap.html">Phụ lục B — Các lỗi thường gặp và cách xử lý (troubleshooting)</a></li><li class=""><a href="../part7-appendix/appendix-c-tai-lieu-tham-khao.html">Phụ lục C — Tài liệu tham khảo &amp; cộng đồng</a></li></ul></div></nav>
-<main class="content">
-<article>
-<h1>Chương 2: Các loại kiểm thử — Manual vs Automation, Unit / Integration / E2E / Regression</h1>
-<h2>Mục tiêu học</h2>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Các loại kiểm thử: tầng, kỹ thuật, mục đích và bằng chứng nghiệm thu — Automation Testing với Playwright</title><meta name="description" content="Phân loại test theo tầng, kỹ thuật và mục đích; biết bằng chứng nào chứng minh đã test."><meta name="theme-color" content="#8c1526"><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%238c1526'/><path d='M6 0v32' stroke='%236d0f1d' stroke-width='4'/><text x='18' y='23' font-family='sans-serif' font-size='19' font-weight='700' text-anchor='middle' fill='%23f3d68b'>P</text></svg>">
+<link rel="stylesheet" href="../assets/fonts.css"><link rel="stylesheet" href="../assets/style.css"><script>(function(r){var t,z;try{t=localStorage.getItem('pw-theme');z=localStorage.getItem('pw-size')}catch(e){}r.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');if(z)r.style.setProperty('--zoom',z)})(document.documentElement)</script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script><script src="../assets/reader.js" defer></script></head>
+<body class="p-chapter" data-root="../"><a class="skip-link" href="#noi-dung">Đến nội dung</a>
+<header class="bar"><button class="bar-btn" type="button" data-act="menu" aria-controls="muc-luc" aria-expanded="false">Mục lục</button><a class="bar-title" href="../index.html">Automation Testing với Playwright</a><span class="bar-space"></span><button class="bar-btn" type="button" data-act="search">Tìm kiếm</button><button class="bar-btn" type="button" data-act="type" aria-expanded="false" aria-controls="tuy-chon">Cỡ chữ và màu</button><div class="type-panel" id="tuy-chon" hidden><div class="seg" role="group" aria-label="Cỡ chữ"><button type="button" data-zoom="-1">Nhỏ hơn</button><button type="button" data-zoom="1">Lớn hơn</button></div><div class="seg" role="group" aria-label="Màu nền"><button type="button" data-theme-set="light">Sáng</button><button type="button" data-theme-set="sepia">Giấy</button><button type="button" data-theme-set="dark">Tối</button></div></div><div class="progress" aria-hidden="true"><i></i></div></header>
+<div class="layout"><aside class="sidebar" id="muc-luc"><nav aria-label="Mục lục sách"><a class="side-title" href="../index.html">Automation Testing với Playwright</a><details class="side-part" open><summary>Phần I — Nền tảng QA trong SDLC</summary><ul><li><a href="../part1-qa-fundamentals/ch01-sdlc.html"><span class="n">1</span><span>SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm</span></a></li><li><a class="active" aria-current="page" href="../part1-qa-fundamentals/ch02-loai-kiem-thu.html"><span class="n">2</span><span>Các loại kiểm thử: tầng, kỹ thuật, mục đích và bằng chứng nghiệm thu</span></a></li><li><a href="../part1-qa-fundamentals/ch03-test-case-plan-bug.html"><span class="n">3</span><span>Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết</span></a></li></ul></details><details class="side-part"><summary>Phần II — Vai trò QA &amp; Automation QA</summary><ul><li><a href="../part2-qa-roles/ch04-pqa-fqa-tqa.html"><span class="n">4</span><span>PQA (Product QA), FQA (Functional QA), TQA (Test/Technical QA) — phân biệt &amp; trách nhiệm</span></a></li><li><a href="../part2-qa-roles/ch05-automation-qa-la-gi.html"><span class="n">5</span><span>Automation QA là gì? Khi nào nên tự động hoá, khi nào không</span></a></li><li><a href="../part2-qa-roles/ch06-ky-nang-automation-qa.html"><span class="n">6</span><span>Kỹ năng &amp; tư duy cần có của một Automation QA Engineer</span></a></li></ul></details><details class="side-part"><summary>Phần III — Cài đặt môi trường</summary><ul><li><a href="../part3-setup/ch07-cai-dat-nodejs.html"><span class="n">7</span><span>Cài đặt Node.js, quản lý package (npm/pnpm), VS Code &amp; extension hữu ích</span></a></li><li><a href="../part3-setup/ch08-khoi-tao-project-playwright.html"><span class="n">8</span><span>Khởi tạo project Playwright, cấu trúc thư mục project</span></a></li><li><a href="../part3-setup/ch09-demo-app.html"><span class="n">9</span><span>Giới thiệu demo app dùng xuyên suốt sách</span></a></li></ul></details><details class="side-part"><summary>Phần IV — Playwright cơ bản</summary><ul><li><a href="../part4-playwright-basics/ch10-playwright-la-gi.html"><span class="n">10</span><span>Playwright là gì? Kiến trúc, so sánh nhanh với Selenium/Cypress</span></a></li><li><a href="../part4-playwright-basics/ch11-locators-actions-assertions.html"><span class="n">11</span><span>Test đầu tiên: Locators, Actions, Assertions</span></a></li><li><a href="../part4-playwright-basics/ch12-cau-truc-test.html"><span class="n">12</span><span>Cấu trúc test: test, describe, hooks (beforeEach/afterEach)</span></a></li><li><a href="../part4-playwright-basics/ch13-form-input-upload.html"><span class="n">13</span><span>Làm việc với form, input, dropdown, upload file</span></a></li><li><a href="../part4-playwright-basics/ch14-auto-waiting-network.html"><span class="n">14</span><span>Auto-waiting, xử lý bất đồng bộ, network</span></a></li><li><a href="../part4-playwright-basics/ch15-page-object-model.html"><span class="n">15</span><span>Page Object Model (POM) — tổ chức code test dễ bảo trì</span></a></li><li><a href="../part4-playwright-basics/ch16-fixtures-co-ban.html"><span class="n">16</span><span>Fixtures cơ bản, tái sử dụng logic test</span></a></li><li><a href="../part4-playwright-basics/ch17-debug-trace-viewer.html"><span class="n">17</span><span>Debug: Trace Viewer, UI Mode, --debug, codegen</span></a></li><li><a href="../part4-playwright-basics/ch18-reporting.html"><span class="n">18</span><span>Reporting: HTML reporter, tích hợp Allure</span></a></li><li><a href="../part4-playwright-basics/ch19-cicd-github-actions.html"><span class="n">19</span><span>CI/CD: chạy Playwright trên GitHub Actions</span></a></li></ul></details><details class="side-part"><summary>Phần V — Playwright nâng cao</summary><ul><li><a href="../part5-playwright-advanced/ch20-api-testing.html"><span class="n">20</span><span>API testing với request context (kết hợp UI + API test)</span></a></li><li><a href="../part5-playwright-advanced/ch21-visual-testing.html"><span class="n">21</span><span>Visual testing / so sánh screenshot</span></a></li><li><a href="../part5-playwright-advanced/ch22-auth-storage-state.html"><span class="n">22</span><span>Authentication &amp; storage state (test app có đăng nhập)</span></a></li><li><a href="../part5-playwright-advanced/ch23-song-song-sharding.html"><span class="n">23</span><span>Chạy song song, sharding, tối ưu tốc độ test suite</span></a></li><li><a href="../part5-playwright-advanced/ch24-cross-browser-mobile.html"><span class="n">24</span><span>Cross-browser testing &amp; mobile emulation</span></a></li><li><a href="../part5-playwright-advanced/ch25-component-testing.html"><span class="n">25</span><span>Component testing với Playwright</span></a></li><li><a href="../part5-playwright-advanced/ch26-custom-fixtures-nang-cao.html"><span class="n">26</span><span>Custom fixtures nâng cao, viết plugin/reporter riêng</span></a></li></ul></details><details class="side-part"><summary>Phần VI — Nâng cao: AI + MCP / Browser Automation</summary><ul><li><a href="../part6-ai-mcp/ch27-mcp-la-gi.html"><span class="n">27</span><span>Model Context Protocol (MCP) là gì, vì sao liên quan đến automation test</span></a></li><li><a href="../part6-ai-mcp/ch28-playwright-mcp-server.html"><span class="n">28</span><span>Playwright MCP server — để AI agent điều khiển trình duyệt</span></a></li><li><a href="../part6-ai-mcp/ch29-ai-sinh-test-case.html"><span class="n">29</span><span>Kết hợp AI sinh test case, self-healing test khi UI thay đổi</span></a></li><li><a href="../part6-ai-mcp/ch30-case-study.html"><span class="n">30</span><span>Case study thực tế: xây pipeline test bán tự động với AI + Playwright</span></a></li></ul></details><details class="side-part"><summary>Phụ lục</summary><ul><li><a href="../part7-appendix/appendix-a-best-practices.html"><span class="n">A</span><span>Best practices &amp; checklist automation test</span></a></li><li><a href="../part7-appendix/appendix-b-loi-thuong-gap.html"><span class="n">B</span><span>Các lỗi thường gặp và cách xử lý (troubleshooting)</span></a></li><li><a href="../part7-appendix/appendix-c-tai-lieu-tham-khao.html"><span class="n">C</span><span>Tài liệu tham khảo &amp; cộng đồng</span></a></li></ul></details><p class="side-links"><a href="../automation-testing-voi-playwright.pdf">Tải bản PDF đã phát hành</a><a href="https://github.com/phamtuanchip/playwright_book/tree/main/code">Code mẫu trên GitHub</a></p></nav></aside><main id="noi-dung" tabindex="-1"><header class="opener"><svg class="rosette" viewBox="0 0 400 400" aria-hidden="true"><path d="M260 200L264.1 201.8L267.9 203.9L271.4 206.1L274.3 208.5L276.6 211L278.1 213.5L278.7 216L278.5 218.3L277.5 220.4L275.6 222.2L272.9 223.7L269.7 224.9L265.8 225.6L261.7 226.1L257.2 226.1L252.8 226L248.4 225.6L244.3 225L240.6 224.5L237.4 224L234.7 223.7L232.7 223.7L231.3 224.1L230.5 225L230.4 226.3L230.8 228.2L231.6 230.7L232.7 233.7L234.1 237.1L235.5 241L236.9 245.1L238.1 249.4L239 253.7L239.6 257.9L239.7 261.8L239.4 265.4L238.6 268.4L237.3 270.7L235.6 272.3L233.4 273.2L230.9 273.2L228.2 272.4L225.3 270.8L222.3 268.6L219.3 265.8L216.4 262.5L213.7 259L211.2 255.4L209 251.7L207 248.3L205.2 245.3L203.7 242.8L202.3 240.9L201.1 239.8L200 239.4L198.9 239.8L197.7 240.9L196.3 242.8L194.8 245.3L193 248.3L191 251.7L188.8 255.4L186.3 259L183.6 262.5L180.7 265.8L177.7 268.6L174.7 270.8L171.8 272.4L169.1 273.2L166.6 273.2L164.4 272.3L162.7 270.7L161.4 268.4L160.6 265.4L160.3 261.8L160.4 257.9L161 253.7L161.9 249.4L163.1 245.1L164.5 241L165.9 237.1L167.3 233.7L168.4 230.7L169.2 228.2L169.6 226.3L169.5 225L168.7 224.1L167.3 223.7L165.3 223.7L162.6 224L159.4 224.5L155.7 225L151.6 225.6L147.2 226L142.8 226.1L138.3 226.1L134.2 225.6L130.3 224.9L127.1 223.7L124.4 222.2L122.5 220.4L121.5 218.3L121.3 216L121.9 213.5L123.4 211L125.7 208.5L128.6 206.1L132.1 203.9L135.9 201.8L140 200L144.1 198.4L148.1 197L151.8 195.9L155.1 194.8L157.8 193.9L159.8 193L161.1 192.1L161.7 191.1L161.4 189.9L160.4 188.4L158.8 186.6L156.6 184.5L154 182.1L151.1 179.3L148.1 176.3L145.1 173L142.3 169.6L139.8 166L137.8 162.5L136.4 159.1L135.6 156L135.6 153.2L136.2 150.8L137.6 149L139.7 147.7L142.3 147.1L145.5 147L149.1 147.6L152.9 148.7L156.9 150.3L160.9 152.2L164.8 154.3L168.5 156.6L171.9 158.8L174.9 160.9L177.5 162.6L179.6 163.9L181.3 164.6L182.6 164.6L183.6 164L184.2 162.6L184.6 160.6L184.9 157.8L185.2 154.5L185.5 150.7L185.9 146.5L186.5 142.1L187.4 137.7L188.5 133.5L189.9 129.6L191.5 126.1L193.4 123.2L195.5 121.1L197.7 119.8L200 119.4L202.3 119.8L204.5 121.1L206.6 123.2L208.5 126.1L210.1 129.6L211.5 133.5L212.6 137.7L213.5 142.1L214.1 146.5L214.5 150.7L214.8 154.5L215.1 157.8L215.4 160.6L215.8 162.6L216.4 164L217.4 164.6L218.7 164.6L220.4 163.9L222.5 162.6L225.1 160.9L228.1 158.8L231.5 156.6L235.2 154.3L239.1 152.2L243.1 150.3L247.1 148.7L250.9 147.6L254.5 147L257.7 147.1L260.3 147.7L262.4 149L263.8 150.8L264.4 153.2L264.4 156L263.6 159.1L262.2 162.5L260.2 166L257.7 169.6L254.9 173L251.9 176.3L248.9 179.3L246 182.1L243.4 184.5L241.2 186.6L239.6 188.4L238.6 189.9L238.3 191.1L238.9 192.1L240.2 193L242.2 193.9L244.9 194.8L248.2 195.9L251.9 197L255.9 198.4L260 200Z"/><path d="M260 200L255.9 201.6L251.9 203L248.2 204.1L244.9 205.2L242.2 206.1L240.2 207L238.9 207.9L238.3 208.9L238.6 210.1L239.6 211.6L241.2 213.4L243.4 215.5L246 217.9L248.9 220.7L251.9 223.7L254.9 227L257.7 230.4L260.2 234L262.2 237.5L263.6 240.9L264.4 244L264.4 246.8L263.8 249.2L262.4 251L260.3 252.3L257.7 252.9L254.5 253L250.9 252.4L247.1 251.3L243.1 249.7L239.1 247.8L235.2 245.7L231.5 243.4L228.1 241.2L225.1 239.1L222.5 237.4L220.4 236.1L218.7 235.4L217.4 235.4L216.4 236L215.8 237.4L215.4 239.4L215.1 242.2L214.8 245.5L214.5 249.3L214.1 253.5L213.5 257.9L212.6 262.3L211.5 266.5L210.1 270.4L208.5 273.9L206.6 276.8L204.5 278.9L202.3 280.2L200 280.6L197.7 280.2L195.5 278.9L193.4 276.8L191.5 273.9L189.9 270.4L188.5 266.5L187.4 262.3L186.5 257.9L185.9 253.5L185.5 249.3L185.2 245.5L184.9 242.2L184.6 239.4L184.2 237.4L183.6 236L182.6 235.4L181.3 235.4L179.6 236.1L177.5 237.4L174.9 239.1L171.9 241.2L168.5 243.4L164.8 245.7L160.9 247.8L156.9 249.7L152.9 251.3L149.1 252.4L145.5 253L142.3 252.9L139.7 252.3L137.6 251L136.2 249.2L135.6 246.8L135.6 244L136.4 240.9L137.8 237.5L139.8 234L142.3 230.4L145.1 227L148.1 223.7L151.1 220.7L154 217.9L156.6 215.5L158.8 213.4L160.4 211.6L161.4 210.1L161.7 208.9L161.1 207.9L159.8 207L157.8 206.1L155.1 205.2L151.8 204.1L148.1 203L144.1 201.6L140 200L135.9 198.2L132.1 196.1L128.6 193.9L125.7 191.5L123.4 189L121.9 186.5L121.3 184L121.5 181.7L122.5 179.6L124.4 177.8L127.1 176.3L130.3 175.1L134.2 174.4L138.3 173.9L142.8 173.9L147.2 174L151.6 174.4L155.7 175L159.4 175.5L162.6 176L165.3 176.3L167.3 176.3L168.7 175.9L169.5 175L169.6 173.7L169.2 171.8L168.4 169.3L167.3 166.3L165.9 162.9L164.5 159L163.1 154.9L161.9 150.6L161 146.3L160.4 142.1L160.3 138.2L160.6 134.6L161.4 131.6L162.7 129.3L164.4 127.7L166.6 126.8L169.1 126.8L171.8 127.6L174.7 129.2L177.7 131.4L180.7 134.2L183.6 137.5L186.3 141L188.8 144.6L191 148.3L193 151.7L194.8 154.7L196.3 157.2L197.7 159.1L198.9 160.2L200 160.6L201.1 160.2L202.3 159.1L203.7 157.2L205.2 154.7L207 151.7L209 148.3L211.2 144.6L213.7 141L216.4 137.5L219.3 134.2L222.3 131.4L225.3 129.2L228.2 127.6L230.9 126.8L233.4 126.8L235.6 127.7L237.3 129.3L238.6 131.6L239.4 134.6L239.7 138.2L239.6 142.1L239 146.3L238.1 150.6L236.9 154.9L235.5 159L234.1 162.9L232.7 166.3L231.6 169.3L230.8 171.8L230.4 173.7L230.5 175L231.3 175.9L232.7 176.3L234.7 176.3L237.4 176L240.6 175.5L244.3 175L248.4 174.4L252.8 174L257.2 173.9L261.7 173.9L265.8 174.4L269.7 175.1L272.9 176.3L275.6 177.8L277.5 179.6L278.5 181.7L278.7 184L278.1 186.5L276.6 189L274.3 191.5L271.4 193.9L267.9 196.1L264.1 198.2L260 200Z"/><path d="M281.5 200L284.1 202.4L286 204.9L286.9 207.5L286.9 210L285.9 212.3L284.1 214.6L281.6 216.5L278.8 218.3L275.7 219.9L272.9 221.4L270.3 222.9L268.4 224.4L267.1 226.1L266.4 228.1L266.4 230.3L267 232.9L267.8 235.8L268.8 238.9L269.7 242L270.1 245.1L270.1 247.9L269.4 250.4L267.9 252.3L265.7 253.7L262.8 254.4L259.3 254.4L255.5 254L251.6 253.1L247.7 252L244 250.8L240.8 249.9L238.1 249.4L235.9 249.3L234.2 250L233 251.3L232.1 253.2L231.4 255.6L230.8 258.3L230.1 261.1L229.1 263.8L227.9 266L226.4 267.7L224.5 268.6L222.3 268.8L220 268.1L217.5 266.7L215.1 264.7L212.7 262.5L210.4 260.1L208.3 258L206.5 256.3L204.7 255.3L203.1 255.1L201.6 255.7L200 257.2L198.3 259.5L196.4 262.2L194.4 265.3L192.1 268.4L189.8 271.3L187.3 273.6L184.8 275.2L182.3 276L180 275.9L178 275L176.2 273.3L174.6 271L173.3 268.5L172.2 265.9L171 263.4L169.8 261.4L168.4 259.9L166.7 259L164.5 258.8L162 259.2L158.9 260L155.6 261.2L151.9 262.4L148.2 263.4L144.5 264L141.1 264.1L138.2 263.6L135.9 262.3L134.3 260.3L133.4 257.7L133.2 254.6L133.6 251.2L134.5 247.6L135.6 244L136.7 240.7L137.6 237.6L138.1 234.9L138.1 232.7L137.4 230.8L136 229.2L134 227.9L131.6 226.6L129 225.3L126.4 223.9L124 222.3L122.1 220.5L120.9 218.4L120.6 216.1L121.2 213.6L122.7 211.1L124.9 208.6L127.8 206.2L131 203.9L134.4 201.9L137.5 200L140.2 198.3L142.2 196.7L143.4 195.1L143.8 193.6L143.4 191.9L142.2 190L140.5 187.9L138.5 185.7L136.5 183.3L134.7 180.8L133.4 178.4L132.7 176L132.9 173.9L133.8 172L135.5 170.5L137.7 169.4L140.5 168.6L143.4 168L146.3 167.6L149 167.2L151.2 166.7L152.9 165.8L153.9 164.4L154.2 162.5L153.9 160.1L153.2 157.1L152.3 153.6L151.2 149.8L150.3 145.9L149.7 142L149.6 138.4L150.1 135.3L151.2 132.9L152.9 131.1L155.1 130.1L157.7 129.9L160.6 130.2L163.6 131L166.5 131.9L169.3 132.8L171.9 133.4L174.1 133.5L176.1 133L177.8 131.8L179.4 129.9L180.9 127.4L182.4 124.5L184.1 121.3L185.8 118.2L187.8 115.4L190 113.2L192.4 111.8L194.9 111.3L197.5 111.8L200 113.2L202.4 115.5L204.7 118.5L206.7 121.8L208.6 125.4L210.2 128.7L211.8 131.7L213.4 134.1L214.9 135.8L216.7 136.7L218.6 136.8L220.7 136.3L223 135.4L225.6 134.3L228.2 133.2L230.9 132.4L233.4 132.1L235.6 132.5L237.5 133.6L238.9 135.5L239.8 138.1L240.2 141.2L240.2 144.7L239.8 148.3L239.3 151.9L238.8 155.2L238.5 158.1L238.6 160.3L239.1 162L240.3 163L242.2 163.4L244.7 163.5L247.6 163.3L251 163L254.4 162.8L257.8 162.8L260.9 163.3L263.5 164.1L265.4 165.5L266.6 167.3L267 169.4L266.7 171.8L265.8 174.4L264.6 176.9L263.3 179.4L262.2 181.8L261.4 183.9L261.2 185.8L261.7 187.5L263.1 189.1L265.2 190.6L268 192.2L271.3 193.9L274.8 195.7L278.3 197.8L281.5 200Z"/><path d="M296.7 200L297.6 202.8L297.8 205.6L297.4 208.4L296.4 211.1L294.8 213.6L292.6 216L290.1 218.2L287.1 220.3L283.9 222.1L280.6 223.7L277.2 225.1L274 226.4L270.9 227.6L268.1 228.8L265.7 230L263.7 231.3L262.1 232.8L261 234.4L260.3 236.3L260 238.5L260 241L260.3 243.8L260.8 246.9L261.4 250.2L262 253.7L262.5 257.3L262.8 261L262.8 264.7L262.6 268.2L261.9 271.5L260.9 274.4L259.4 277L257.5 279.2L255.3 280.8L252.7 281.9L249.8 282.5L246.6 282.6L243.3 282.1L239.9 281.2L236.5 280L233.2 278.5L229.9 276.8L226.8 275L223.8 273.4L221.1 271.8L218.5 270.5L216.2 269.6L214 269.1L211.9 269L210 269.5L208.1 270.4L206.2 271.8L204.2 273.6L202.2 275.8L200 278.2L197.7 280.8L195.2 283.5L192.6 286.1L189.8 288.5L187 290.6L184 292.4L181 293.6L178.1 294.4L175.2 294.5L172.4 294L169.8 292.9L167.4 291.2L165.3 289L163.5 286.3L162 283.3L160.7 279.9L159.7 276.4L158.9 272.8L158.3 269.2L157.7 265.8L157.2 262.6L156.7 259.6L156 257L155.2 254.8L154 253L152.6 251.6L150.9 250.5L148.8 249.8L146.3 249.3L143.4 249L140.3 248.8L136.9 248.7L133.3 248.4L129.7 248.1L126 247.5L122.5 246.7L119.2 245.7L116.1 244.2L113.5 242.5L111.4 240.5L109.8 238.1L108.8 235.5L108.4 232.7L108.5 229.7L109.3 226.6L110.5 223.5L112.2 220.4L114.2 217.4L116.4 214.5L118.8 211.7L121.2 209L123.5 206.6L125.6 204.3L127.3 202.1L128.7 200L129.6 198L130.1 196L130 194L129.5 191.9L128.5 189.7L127.1 187.4L125.4 184.9L123.5 182.2L121.4 179.4L119.4 176.3L117.5 173.2L115.8 169.9L114.4 166.7L113.4 163.4L112.9 160.2L112.9 157.2L113.5 154.4L114.7 151.8L116.4 149.6L118.6 147.7L121.3 146.2L124.4 145.1L127.8 144.3L131.3 143.9L135 143.7L138.7 143.7L142.3 143.9L145.8 144.2L149 144.4L151.9 144.5L154.5 144.4L156.8 144L158.8 143.3L160.4 142.2L161.8 140.6L163 138.6L164 136.3L164.9 133.5L165.8 130.5L166.7 127.2L167.8 123.7L168.9 120.2L170.3 116.8L171.9 113.6L173.8 110.6L175.8 108.1L178.1 106L180.6 104.4L183.3 103.5L186.1 103.2L188.9 103.5L191.8 104.4L194.6 105.9L197.4 107.8L200 110.2L202.5 112.9L204.8 115.7L207 118.7L209 121.6L210.9 124.3L212.7 126.8L214.4 129L216.1 130.7L217.9 132L219.7 132.8L221.7 133.1L223.9 133L226.3 132.5L228.9 131.6L231.8 130.5L234.8 129.2L238.1 127.8L241.5 126.5L245 125.4L248.6 124.5L252 123.9L255.4 123.7L258.6 124L261.5 124.8L264.1 126.1L266.2 127.8L268 130.1L269.2 132.7L270 135.7L270.4 139L270.3 142.5L269.9 146.1L269.2 149.7L268.4 153.3L267.4 156.7L266.3 160L265.4 163L264.7 165.8L264.3 168.4L264.2 170.7L264.6 172.7L265.3 174.6L266.6 176.2L268.3 177.8L270.5 179.3L273 180.8L275.8 182.4L278.8 184L282 185.8L285.1 187.8L288.1 189.9L290.9 192.2L293.3 194.7L295.3 197.3L296.7 200Z"/><path d="M271.3 200L270.4 202L269.9 204L270 206L270.5 208.1L271.5 210.3L272.9 212.6L274.6 215.1L276.5 217.8L278.6 220.6L280.6 223.7L282.5 226.8L284.2 230.1L285.6 233.3L286.6 236.6L287.1 239.8L287.1 242.8L286.5 245.6L285.3 248.2L283.6 250.4L281.4 252.3L278.7 253.8L275.6 254.9L272.2 255.7L268.7 256.1L265 256.3L261.3 256.3L257.7 256.1L254.2 255.8L251 255.6L248.1 255.5L245.5 255.6L243.2 256L241.2 256.7L239.6 257.8L238.2 259.4L237 261.4L236 263.7L235.1 266.5L234.2 269.5L233.3 272.8L232.2 276.3L231.1 279.8L229.7 283.2L228.1 286.4L226.2 289.4L224.2 291.9L221.9 294L219.4 295.6L216.7 296.5L213.9 296.8L211.1 296.5L208.2 295.6L205.4 294.1L202.6 292.2L200 289.8L197.5 287.1L195.2 284.3L193 281.3L191 278.4L189.1 275.7L187.3 273.2L185.6 271L183.9 269.3L182.1 268L180.3 267.2L178.3 266.9L176.1 267L173.7 267.5L171.1 268.4L168.2 269.5L165.2 270.8L161.9 272.2L158.5 273.5L155 274.6L151.4 275.5L148 276.1L144.6 276.3L141.4 276L138.5 275.2L135.9 273.9L133.8 272.2L132 269.9L130.8 267.3L130 264.3L129.6 261L129.7 257.5L130.1 253.9L130.8 250.3L131.6 246.7L132.6 243.3L133.7 240L134.6 237L135.3 234.2L135.7 231.6L135.8 229.3L135.4 227.3L134.7 225.4L133.4 223.8L131.7 222.2L129.5 220.7L127 219.2L124.2 217.6L121.2 216L118 214.2L114.9 212.2L111.9 210.1L109.1 207.8L106.7 205.3L104.7 202.7L103.3 200L102.4 197.2L102.2 194.4L102.6 191.6L103.6 188.9L105.2 186.4L107.4 184L109.9 181.8L112.9 179.7L116.1 177.9L119.4 176.3L122.8 174.9L126 173.6L129.1 172.4L131.9 171.2L134.3 170L136.3 168.7L137.9 167.2L139 165.6L139.7 163.7L140 161.5L140 159L139.7 156.2L139.2 153.1L138.6 149.8L138 146.3L137.5 142.7L137.2 139L137.2 135.3L137.4 131.8L138.1 128.5L139.1 125.6L140.6 123L142.5 120.8L144.7 119.2L147.3 118.1L150.2 117.5L153.4 117.4L156.7 117.9L160.1 118.8L163.5 120L166.8 121.5L170.1 123.2L173.2 125L176.2 126.6L178.9 128.2L181.5 129.5L183.8 130.4L186 130.9L188.1 131L190 130.5L191.9 129.6L193.8 128.2L195.8 126.4L197.8 124.2L200 121.8L202.3 119.2L204.8 116.5L207.4 113.9L210.2 111.5L213 109.4L216 107.6L219 106.4L221.9 105.6L224.8 105.5L227.6 106L230.2 107.1L232.6 108.8L234.7 111L236.5 113.7L238 116.7L239.3 120.1L240.3 123.6L241.1 127.2L241.7 130.8L242.3 134.2L242.8 137.4L243.3 140.4L244 143L244.8 145.2L246 147L247.4 148.4L249.1 149.5L251.2 150.2L253.7 150.7L256.6 151L259.7 151.2L263.1 151.3L266.7 151.6L270.3 151.9L274 152.5L277.5 153.3L280.8 154.3L283.9 155.8L286.5 157.5L288.6 159.5L290.2 161.9L291.2 164.5L291.6 167.3L291.5 170.3L290.7 173.4L289.5 176.5L287.8 179.6L285.8 182.6L283.6 185.5L281.2 188.3L278.8 191L276.5 193.4L274.4 195.7L272.7 197.9L271.3 200Z"/><path d="M309 200L308.3 203.1L306.8 206.1L304.7 209L302.3 211.7L299.6 214.3L296.9 216.8L294.3 219.1L292.2 221.4L290.5 223.8L289.3 226.2L288.6 228.8L288.4 231.5L288.5 234.5L288.8 237.5L289 240.7L289.1 243.8L288.8 246.9L288 249.7L286.6 252.2L284.7 254.4L282.1 256.2L279.1 257.5L275.8 258.4L272.2 259L268.6 259.4L265.1 259.8L261.9 260.2L259.1 260.8L256.7 261.7L254.7 263.1L253.1 264.9L251.9 267.2L250.8 269.9L249.9 272.9L248.8 276L247.7 279.1L246.3 281.9L244.5 284.4L242.5 286.4L240.1 287.8L237.4 288.6L234.6 288.8L231.6 288.5L228.6 287.9L225.6 287.1L222.7 286.3L219.9 285.7L217.3 285.5L214.9 285.9L212.5 286.7L210.1 288.2L207.7 290.2L205.3 292.6L202.7 295.2L200 297.9L197.1 300.4L194.1 302.5L191.1 304L188 304.9L184.9 305L181.9 304.4L179.1 303.1L176.5 301.2L174 299L171.7 296.5L169.4 294.1L167.2 291.8L165 289.9L162.7 288.4L160.1 287.3L157.3 286.7L154.3 286.5L151.1 286.6L147.7 286.8L144.2 286.9L140.7 286.7L137.4 286.2L134.4 285.1L131.8 283.5L129.6 281.2L128 278.5L126.9 275.2L126.3 271.6L126.1 267.9L126.1 264L126.2 260.3L126.3 256.8L126.1 253.7L125.6 250.8L124.7 248.4L123.3 246.2L121.5 244.3L119.3 242.6L116.8 240.9L114.3 239.1L111.9 237.2L109.7 235.1L108 232.8L106.9 230.3L106.4 227.5L106.6 224.6L107.4 221.5L108.7 218.5L110.3 215.5L112.2 212.6L113.9 209.9L115.4 207.3L116.5 204.8L117.1 202.4L117 200L116.4 197.6L115.1 195.1L113.5 192.6L111.5 189.8L109.5 187L107.7 184L106.2 181L105.2 177.9L104.8 175L105.1 172.1L106 169.5L107.6 167L109.6 164.8L111.9 162.8L114.4 160.9L116.8 159.1L119 157.3L120.8 155.3L122.2 153.1L123.2 150.6L123.7 147.8L123.8 144.6L123.7 141.2L123.6 137.5L123.5 133.7L123.7 129.9L124.2 126.3L125.3 123.1L126.8 120.3L128.9 118L131.6 116.3L134.6 115.2L138 114.6L141.5 114.4L145 114.5L148.5 114.7L151.9 114.8L154.9 114.6L157.8 114.1L160.3 113.2L162.7 111.7L164.9 109.9L167.1 107.7L169.2 105.3L171.5 102.9L173.9 100.6L176.4 98.7L179.2 97.4L182.1 96.7L185.1 96.7L188.2 97.5L191.3 98.9L194.3 100.9L197.2 103.3L200 105.9L202.6 108.4L205.1 110.8L207.5 112.7L209.9 114.1L212.2 114.9L214.7 115.2L217.2 114.9L219.9 114.2L222.8 113.3L225.8 112.3L228.8 111.5L231.8 111L234.7 110.9L237.4 111.5L239.9 112.7L242.1 114.4L243.9 116.7L245.5 119.4L246.8 122.4L248 125.3L249.1 128.2L250.3 130.8L251.6 133.1L253.3 134.8L255.3 136.1L257.8 137L260.7 137.5L264 137.8L267.5 138L271.2 138.3L274.9 138.8L278.3 139.6L281.5 140.8L284.1 142.5L286.2 144.6L287.8 147.1L288.7 149.9L289.1 153L289.1 156.2L289 159.4L288.7 162.5L288.6 165.5L288.9 168.3L289.5 170.9L290.6 173.4L292.3 175.7L294.4 178L296.9 180.4L299.5 182.8L302.2 185.3L304.7 188L306.7 190.8L308.2 193.8L309 196.9L309 200Z"/><path d="M320 200L317.7 203.4L314.8 206.6L311.6 209.6L308.2 212.4L304.7 215L301.2 217.5L297.8 219.8L294.7 222L292 224.2L289.8 226.4L288 228.6L286.8 231L286.1 233.5L285.8 236.3L286.1 239.3L286.7 242.6L287.6 246.2L288.7 250.1L289.8 254.1L290.9 258.4L291.8 262.7L292.4 267.1L292.6 271.4L292.4 275.6L291.7 279.5L290.5 283L288.7 286.2L286.3 288.8L283.5 291L280.2 292.5L276.5 293.6L272.5 294L268.3 294L264 293.6L259.6 292.8L255.3 291.7L251.1 290.5L247.1 289.3L243.4 288.2L239.9 287.3L236.7 286.7L233.7 286.6L231 286.9L228.5 287.7L226.1 289L223.9 290.9L221.7 293.2L219.5 296L217.2 299.1L214.7 302.5L212.2 305.9L209.4 309.4L206.4 312.7L203.3 315.8L200 318.4L196.6 320.5L193 322.1L189.4 322.9L185.9 323L182.4 322.5L179 321.2L175.9 319.2L172.9 316.6L170.2 313.5L167.7 310L165.5 306.1L163.6 302.1L161.8 298.1L160.2 294.2L158.7 290.4L157.2 287L155.7 283.9L154.1 281.3L152.3 279.2L150.2 277.5L147.8 276.3L145.1 275.5L142.1 275.1L138.6 275L134.9 275.1L130.9 275.3L126.6 275.5L122.2 275.6L117.8 275.5L113.4 275L109.2 274.3L105.2 273.1L101.6 271.5L98.5 269.4L95.9 266.9L93.9 264L92.6 260.7L91.9 257.1L91.8 253.2L92.3 249.2L93.3 245.1L94.8 241L96.6 236.9L98.6 233L100.7 229.2L102.7 225.6L104.6 222.2L106.2 219L107.4 216L108.2 213.2L108.4 210.5L108.1 207.9L107.3 205.3L105.9 202.7L104 200L101.7 197.2L99.2 194.2L96.4 191.1L93.6 187.8L90.9 184.3L88.3 180.7L86.1 176.9L84.3 173.1L83.1 169.3L82.5 165.5L82.6 161.8L83.3 158.4L84.8 155.1L86.9 152.2L89.6 149.6L92.9 147.3L96.6 145.4L100.6 143.9L104.8 142.6L109.1 141.6L113.5 140.8L117.6 140.2L121.6 139.5L125.2 138.8L128.5 138L131.3 137L133.8 135.6L135.8 133.9L137.4 131.8L138.7 129.3L139.8 126.3L140.6 123L141.3 119.3L142.1 115.3L142.8 111L143.8 106.7L144.9 102.4L146.3 98.3L148.1 94.4L150.1 90.8L152.6 87.8L155.3 85.3L158.4 83.4L161.7 82.2L165.3 81.8L169 82L172.8 82.8L176.6 84.3L180.3 86.3L184 88.7L187.5 91.4L190.9 94.2L194.1 97.1L197.1 99.9L200 102.4L202.7 104.6L205.4 106.4L207.9 107.7L210.5 108.5L213.1 108.7L215.9 108.3L218.7 107.5L221.8 106.2L225.1 104.6L228.6 102.7L232.3 100.7L236.1 98.7L240.2 96.8L244.3 95.2L248.4 93.9L252.5 93.1L256.5 92.9L260.3 93.2L263.8 94.2L267 95.8L269.7 98L272.1 100.8L274 104.1L275.4 107.8L276.3 111.9L276.9 116.2L277.2 120.6L277.1 125L276.9 129.4L276.6 133.6L276.4 137.5L276.3 141.2L276.4 144.5L276.8 147.5L277.6 150.1L278.9 152.4L280.7 154.4L282.9 156.3L285.6 157.9L288.8 159.5L292.3 161L296.1 162.6L300 164.3L304 166.2L307.9 168.3L311.6 170.7L315 173.3L317.9 176.1L320.3 179.2L322 182.5L323 185.9L323.3 189.4L322.9 193L321.8 196.5L320 200Z"/><path d="M296 200L298.3 202.8L300.8 205.8L303.6 208.9L306.4 212.2L309.1 215.7L311.7 219.3L313.9 223.1L315.7 226.9L316.9 230.7L317.5 234.5L317.4 238.2L316.7 241.6L315.2 244.9L313.1 247.8L310.4 250.4L307.1 252.7L303.4 254.6L299.4 256.1L295.2 257.4L290.9 258.4L286.5 259.2L282.4 259.8L278.4 260.5L274.8 261.2L271.5 262L268.7 263L266.2 264.4L264.2 266.1L262.6 268.2L261.3 270.7L260.2 273.7L259.4 277L258.7 280.7L257.9 284.7L257.2 289L256.2 293.3L255.1 297.6L253.7 301.7L251.9 305.6L249.9 309.2L247.4 312.2L244.7 314.7L241.6 316.6L238.3 317.8L234.7 318.2L231 318L227.2 317.2L223.4 315.7L219.7 313.7L216 311.3L212.5 308.6L209.1 305.8L205.9 302.9L202.9 300.1L200 297.6L197.3 295.4L194.6 293.6L192.1 292.3L189.5 291.5L186.9 291.3L184.1 291.7L181.3 292.5L178.2 293.8L174.9 295.4L171.4 297.3L167.7 299.3L163.9 301.3L159.8 303.2L155.7 304.8L151.6 306.1L147.5 306.9L143.5 307.1L139.7 306.8L136.2 305.8L133 304.2L130.3 302L127.9 299.2L126 295.9L124.6 292.2L123.7 288.1L123.1 283.8L122.8 279.4L122.9 275L123.1 270.6L123.4 266.4L123.6 262.5L123.7 258.8L123.6 255.5L123.2 252.5L122.4 249.9L121.1 247.6L119.3 245.6L117.1 243.7L114.4 242.1L111.2 240.5L107.7 239L103.9 237.4L100 235.7L96 233.8L92.1 231.7L88.4 229.3L85 226.7L82.1 223.9L79.7 220.8L78 217.5L77 214.1L76.7 210.6L77.1 207L78.2 203.5L80 200L82.3 196.6L85.2 193.4L88.4 190.4L91.8 187.6L95.3 185L98.8 182.5L102.2 180.2L105.3 178L108 175.8L110.2 173.6L112 171.4L113.2 169L113.9 166.5L114.2 163.7L113.9 160.7L113.3 157.4L112.4 153.8L111.3 149.9L110.2 145.9L109.1 141.6L108.2 137.3L107.6 132.9L107.4 128.6L107.6 124.4L108.3 120.5L109.5 117L111.3 113.8L113.7 111.2L116.5 109L119.8 107.5L123.5 106.4L127.5 106L131.7 106L136 106.4L140.4 107.2L144.7 108.3L148.9 109.5L152.9 110.7L156.6 111.8L160.1 112.7L163.3 113.3L166.3 113.4L169 113.1L171.5 112.3L173.9 111L176.1 109.1L178.3 106.8L180.5 104L182.8 100.9L185.3 97.5L187.8 94.1L190.6 90.6L193.6 87.3L196.7 84.2L200 81.6L203.4 79.5L207 77.9L210.6 77.1L214.1 77L217.6 77.5L221 78.8L224.1 80.8L227.1 83.4L229.8 86.5L232.3 90L234.5 93.9L236.4 97.9L238.2 101.9L239.8 105.8L241.3 109.6L242.8 113L244.3 116.1L245.9 118.7L247.7 120.8L249.8 122.5L252.2 123.7L254.9 124.5L257.9 124.9L261.4 125L265.1 124.9L269.1 124.7L273.4 124.5L277.8 124.4L282.2 124.5L286.6 125L290.8 125.7L294.8 126.9L298.4 128.5L301.5 130.6L304.1 133.1L306.1 136L307.4 139.3L308.1 142.9L308.2 146.8L307.7 150.8L306.7 154.9L305.2 159L303.4 163.1L301.4 167L299.3 170.8L297.3 174.4L295.4 177.8L293.8 181L292.6 184L291.8 186.8L291.6 189.5L291.9 192.1L292.7 194.7L294.1 197.3L296 200Z"/><path d="M325.5 200L321.6 203.5L317.6 206.7L313.9 209.8L310.6 212.7L308.1 215.5L306.4 218.4L305.6 221.4L305.6 224.6L306.3 227.9L307.4 231.5L308.7 235.3L309.9 239.2L310.7 243.1L310.8 246.8L310.2 250.3L308.7 253.4L306.3 256.1L303.1 258.2L299.3 259.9L295.1 261.1L290.7 262L286.5 262.8L282.6 263.7L279.2 264.7L276.5 266.3L274.4 268.3L273.1 271.1L272.4 274.5L272 278.5L271.9 283L271.8 287.8L271.5 292.7L270.8 297.4L269.6 301.8L267.8 305.4L265.3 308.3L262.3 310.4L258.8 311.5L255 311.9L251 311.7L246.9 311.1L242.9 310.3L239.2 309.7L235.6 309.6L232.3 310L229.2 311.2L226.3 313.3L223.5 316.1L220.7 319.5L217.7 323.4L214.6 327.4L211.3 331.2L207.7 334.6L203.9 337.2L200 338.8L196 339.4L192.1 338.8L188.2 337.1L184.6 334.5L181.1 331.1L178 327.4L175 323.5L172.1 319.8L169.3 316.6L166.5 314L163.5 312.2L160.4 311.1L156.9 310.8L153.1 311L149.1 311.5L144.9 312L140.7 312.4L136.6 312.3L132.7 311.6L129.3 310L126.4 307.6L124.2 304.3L122.7 300.3L121.8 295.7L121.4 290.7L121.5 285.6L121.7 280.6L121.9 275.9L121.8 271.8L121.3 268.2L120.1 265.3L118.3 263L115.8 261.2L112.6 259.8L108.9 258.6L104.9 257.3L100.9 256L97.1 254.3L93.8 252.2L91.2 249.7L89.4 246.7L88.6 243.4L88.6 239.7L89.4 235.9L90.8 232.1L92.5 228.3L94.2 224.6L95.7 221.1L96.7 217.9L96.9 214.8L96.3 211.9L94.7 209L92.3 206.2L89.1 203.2L85.5 200L81.7 196.6L78 193L74.7 189.2L72.2 185.3L70.5 181.4L69.9 177.5L70.4 173.7L71.8 170.2L74.2 166.9L77.1 163.9L80.4 161.2L83.8 158.6L87 156L89.8 153.4L91.9 150.6L93.3 147.6L94 144.1L94.2 140.2L93.8 136L93.2 131.4L92.6 126.6L92.3 121.8L92.5 117.1L93.4 112.8L95.1 109.1L97.6 106L101 103.8L105.1 102.3L109.7 101.7L114.7 101.6L119.9 102L124.9 102.7L129.7 103.3L134.1 103.6L138 103.5L141.4 102.8L144.3 101.4L146.8 99.3L149.1 96.5L151.3 93.4L153.5 90L155.9 86.7L158.5 83.7L161.4 81.3L164.7 79.7L168.2 79.1L172 79.5L175.9 80.9L179.8 83L183.6 85.8L187.3 88.9L190.7 92.1L194 95L197.1 97.3L200 98.8L202.9 99.5L205.8 99.2L208.8 98L211.9 96L215.3 93.6L218.9 90.9L222.6 88.3L226.5 86.1L230.4 84.5L234.1 83.7L237.7 83.9L241 85.1L243.9 87.1L246.5 89.9L248.8 93.2L250.8 96.7L252.7 100.2L254.6 103.4L256.6 106.1L259 108.1L261.9 109.5L265.3 110.2L269.2 110.2L273.7 109.9L278.6 109.3L283.7 108.8L288.9 108.5L294 108.7L298.6 109.5L302.7 111L305.9 113.4L308.4 116.4L309.9 120.1L310.7 124.3L310.8 128.8L310.4 133.4L309.9 137.9L309.4 142.3L309.2 146.3L309.5 150L310.5 153.3L312.2 156.3L314.6 159.1L317.6 161.8L321.1 164.5L324.6 167.3L328 170.2L330.9 173.5L333.2 177L334.5 180.7L334.7 184.5L333.8 188.5L331.9 192.5L329 196.3L325.5 200Z"/><path d="M326.1 200L322.2 203.5L318.5 206.8L315.4 209.9L312.7 212.9L310.8 215.9L309.5 218.9L309 222.1L309.2 225.4L310 228.9L311.5 232.7L313.4 236.8L315.6 241.3L318 246L320.5 250.9L322.8 256.1L324.8 261.3L326.3 266.7L327.3 271.9L327.6 276.9L327.1 281.7L325.8 286L323.7 289.9L320.9 293.2L317.3 295.9L313.1 298L308.3 299.4L303.1 300.2L297.7 300.5L292.1 300.3L286.4 299.8L280.9 299L275.6 298.1L270.6 297.2L266 296.6L261.8 296.2L258.1 296.3L254.8 297L251.8 298.2L249.2 300.1L246.9 302.7L244.8 306L242.7 309.8L240.7 314.1L238.6 318.8L236.3 323.8L233.9 328.8L231.1 333.8L228.1 338.4L224.7 342.7L221 346.3L217.1 349.3L213 351.4L208.7 352.6L204.4 352.8L200 352.1L195.7 350.5L191.5 348L187.6 344.7L183.8 340.9L180.4 336.5L177.2 331.8L174.3 327L171.6 322.3L169.1 317.7L166.7 313.5L164.3 309.8L162 306.6L159.5 304.1L156.8 302.3L153.8 301.2L150.5 300.7L146.8 300.9L142.7 301.5L138.2 302.5L133.3 303.7L128.2 305L122.8 306.3L117.2 307.4L111.6 308.1L106.1 308.3L100.9 308L95.9 307.1L91.5 305.4L87.6 303.1L84.4 300.2L81.9 296.6L80.2 292.4L79.2 287.8L79 282.8L79.4 277.5L80.5 272.1L81.9 266.7L83.8 261.3L85.8 256.1L87.8 251.2L89.8 246.6L91.4 242.3L92.6 238.3L93.2 234.7L93.3 231.3L92.6 228.2L91.2 225.3L89.1 222.5L86.3 219.7L82.9 216.8L79.1 213.9L74.9 210.7L70.6 207.4L66.3 203.8L62.1 200L58.3 196L55 191.7L52.3 187.3L50.4 182.8L49.4 178.4L49.4 173.9L50.2 169.7L52 165.6L54.7 161.8L58.1 158.3L62.3 155.3L67 152.5L72 150.2L77.3 148.2L82.6 146.4L87.9 144.9L92.8 143.5L97.4 142.1L101.5 140.6L105 138.9L107.9 137L110.2 134.7L111.8 132L112.9 128.8L113.6 125.1L113.8 120.9L113.8 116.2L113.7 111.2L113.6 105.8L113.6 100.2L113.8 94.6L114.4 89L115.5 83.6L117 78.6L119.1 74.1L121.8 70.2L124.9 67.1L128.6 64.7L132.8 63.2L137.2 62.6L142 62.8L147 63.8L152 65.5L157 67.8L162 70.5L166.7 73.5L171.3 76.6L175.6 79.7L179.7 82.5L183.5 85L187 87L190.4 88.3L193.7 89L196.8 88.9L200 88.1L203.2 86.6L206.6 84.4L210.2 81.7L213.9 78.6L217.9 75.2L222.2 71.7L226.7 68.3L231.4 65.1L236.2 62.4L241.1 60.2L245.9 58.7L250.7 58L255.2 58.1L259.5 59.1L263.5 61.1L267 63.8L270 67.4L272.5 71.6L274.5 76.4L276.1 81.6L277.2 87.1L277.9 92.7L278.4 98.3L278.7 103.7L279 108.8L279.4 113.5L279.9 117.7L280.8 121.5L282.1 124.6L283.9 127.3L286.3 129.4L289.2 131.2L292.8 132.6L296.9 133.7L301.5 134.8L306.5 135.8L311.8 136.8L317.3 138.1L322.7 139.7L328 141.5L332.9 143.8L337.4 146.5L341.2 149.6L344.3 153.1L346.6 157L347.9 161.1L348.3 165.5L347.8 170.1L346.4 174.7L344.2 179.3L341.4 183.8L338 188.1L334.2 192.3L330.2 196.3L326.1 200Z"/><path d="M337.9 200L341.7 204L345 208.3L347.7 212.7L349.6 217.2L350.6 221.6L350.6 226.1L349.8 230.3L348 234.4L345.3 238.2L341.9 241.7L337.7 244.7L333 247.5L328 249.8L322.7 251.8L317.4 253.6L312.1 255.1L307.2 256.5L302.6 257.9L298.5 259.4L295 261.1L292.1 263L289.8 265.3L288.2 268L287.1 271.2L286.4 274.9L286.2 279.1L286.2 283.8L286.3 288.8L286.4 294.2L286.4 299.8L286.2 305.4L285.6 311L284.5 316.4L283 321.4L280.9 325.9L278.2 329.8L275.1 332.9L271.4 335.3L267.2 336.8L262.8 337.4L258 337.2L253 336.2L248 334.5L243 332.2L238 329.5L233.3 326.5L228.7 323.4L224.4 320.3L220.3 317.5L216.5 315L213 313L209.6 311.7L206.3 311L203.2 311.1L200 311.9L196.8 313.4L193.4 315.6L189.8 318.3L186.1 321.4L182.1 324.8L177.8 328.3L173.3 331.7L168.6 334.9L163.8 337.6L158.9 339.8L154.1 341.3L149.3 342L144.8 341.9L140.5 340.9L136.5 338.9L133 336.2L130 332.6L127.5 328.4L125.5 323.6L123.9 318.4L122.8 312.9L122.1 307.3L121.6 301.7L121.3 296.3L121 291.2L120.6 286.5L120.1 282.3L119.2 278.5L117.9 275.4L116.1 272.7L113.7 270.6L110.8 268.8L107.2 267.4L103.1 266.3L98.5 265.2L93.5 264.2L88.2 263.2L82.7 261.9L77.3 260.3L72 258.5L67.1 256.2L62.6 253.5L58.8 250.4L55.7 246.9L53.4 243L52.1 238.9L51.7 234.5L52.2 229.9L53.6 225.3L55.8 220.7L58.6 216.2L62 211.9L65.8 207.7L69.8 203.7L73.9 200L77.8 196.5L81.5 193.2L84.6 190.1L87.3 187.1L89.2 184.1L90.5 181.1L91 177.9L90.8 174.6L90 171.1L88.5 167.3L86.6 163.2L84.4 158.7L82 154L79.5 149.1L77.2 143.9L75.2 138.7L73.7 133.3L72.7 128.1L72.4 123.1L72.9 118.3L74.2 114L76.3 110.1L79.1 106.8L82.7 104.1L86.9 102L91.7 100.6L96.9 99.8L102.3 99.5L107.9 99.7L113.6 100.2L119.1 101L124.4 101.9L129.4 102.8L134 103.4L138.2 103.8L141.9 103.7L145.2 103L148.2 101.8L150.8 99.9L153.1 97.3L155.2 94L157.3 90.2L159.3 85.9L161.4 81.2L163.7 76.2L166.1 71.2L168.9 66.2L171.9 61.6L175.3 57.3L179 53.7L182.9 50.7L187 48.6L191.3 47.4L195.6 47.2L200 47.9L204.3 49.5L208.5 52L212.4 55.3L216.2 59.1L219.6 63.5L222.8 68.2L225.7 73L228.4 77.7L230.9 82.3L233.3 86.5L235.7 90.2L238 93.4L240.5 95.9L243.2 97.7L246.2 98.8L249.5 99.3L253.2 99.1L257.3 98.5L261.8 97.5L266.7 96.3L271.8 95L277.2 93.7L282.8 92.6L288.4 91.9L293.9 91.7L299.1 92L304.1 92.9L308.5 94.6L312.4 96.9L315.6 99.8L318.1 103.4L319.8 107.6L320.8 112.2L321 117.2L320.6 122.5L319.5 127.9L318.1 133.3L316.2 138.7L314.2 143.9L312.2 148.8L310.2 153.4L308.6 157.7L307.4 161.7L306.8 165.3L306.7 168.7L307.4 171.8L308.8 174.7L310.9 177.5L313.7 180.3L317.1 183.2L320.9 186.1L325.1 189.3L329.4 192.6L333.7 196.2L337.9 200Z"/><path d="M329.9 200L327.8 203.7L326.5 207.2L326.1 210.8L326.5 214.5L327.6 218.4L329.3 222.4L331.3 226.6L333.2 231L334.9 235.5L336.1 240L336.5 244.3L336 248.5L334.6 252.4L332.4 256L329.4 259.1L325.9 261.9L322 264.4L318.1 266.7L314.3 268.9L311 271.3L308.2 274L306 277L304.6 280.6L303.7 284.8L303.2 289.4L303 294.6L302.9 300L302.6 305.5L301.9 311L300.6 316.1L298.7 320.7L296.1 324.6L292.8 327.7L288.9 330L284.5 331.4L279.7 332.1L274.8 332.4L269.8 332.3L265 332.2L260.4 332.3L256.1 332.8L252.1 333.9L248.4 335.7L244.9 338.2L241.5 341.3L238 344.7L234.5 348.4L230.8 352L226.9 355.3L222.7 357.9L218.3 359.7L213.8 360.4L209.2 360L204.5 358.6L200 356.2L195.6 353L191.5 349.4L187.5 345.5L183.7 341.6L180.1 338.2L176.6 335.3L173 333.1L169.4 331.7L165.6 331L161.5 331L157.3 331.5L152.8 332.2L148.3 332.8L143.8 333.1L139.3 332.8L135.2 331.8L131.4 330L128.1 327.3L125.3 323.8L123.1 319.7L121.3 315.1L119.9 310.2L118.8 305.3L117.6 300.7L116.4 296.5L114.7 292.9L112.6 289.9L109.9 287.6L106.5 285.8L102.5 284.4L98.1 283.4L93.2 282.3L88.3 281.2L83.4 279.7L78.9 277.9L74.9 275.4L71.7 272.5L69.3 269L67.7 265L67 260.7L66.9 256.2L67.3 251.7L67.9 247.1L68.4 242.8L68.6 238.6L68.3 234.6L67.2 230.9L65.4 227.3L62.9 223.7L59.7 220.2L56 216.5L52.1 212.7L48.2 208.7L44.7 204.4L41.9 200L39.9 195.4L39 190.8L39.1 186.2L40.4 181.7L42.6 177.4L45.5 173.3L49 169.4L52.7 165.8L56.4 162.3L59.7 158.8L62.6 155.3L64.8 151.8L66.3 147.9L67.1 143.8L67.4 139.5L67.4 134.8L67.3 130L67.3 125.1L67.7 120.2L68.7 115.6L70.5 111.4L73 107.8L76.5 104.8L80.7 102.5L85.6 100.8L90.8 99.8L96.4 99.3L101.9 99L107.1 98.8L112 98.5L116.4 97.8L120.3 96.6L123.5 94.7L126.3 92.2L128.8 89.1L131 85.5L133.1 81.6L135.4 77.6L137.9 73.7L140.8 70.3L144 67.5L147.7 65.6L151.6 64.5L155.9 64.3L160.3 64.9L164.8 66.2L169.3 67.9L173.6 69.8L177.8 71.5L181.7 72.8L185.5 73.5L189.1 73.5L192.7 72.5L196.3 70.7L200 68.2L203.9 65.2L207.9 61.8L212.2 58.5L216.6 55.5L221.1 53.1L225.7 51.5L230.2 50.8L234.6 51.2L238.8 52.5L242.7 54.7L246.3 57.6L249.6 60.9L252.8 64.4L255.9 67.8L259 70.8L262.3 73.4L265.8 75.3L269.7 76.5L274.1 77.2L278.8 77.4L283.9 77.3L289.2 77.2L294.6 77.3L300 77.8L305 78.9L309.5 80.7L313.3 83.4L316.4 86.9L318.7 91.1L320.2 95.8L321 101L321.3 106.5L321.2 111.9L321.1 117.2L321.1 122.1L321.5 126.7L322.4 130.9L324 134.6L326.2 138L329 141.1L332.2 144.1L335.7 147.2L339.1 150.4L342.3 153.8L344.9 157.4L346.8 161.4L347.8 165.6L347.7 170.1L346.7 174.6L344.7 179.2L342.1 183.7L339 188.1L335.8 192.2L332.6 196.2L329.9 200Z"/><path d="M341.3 200L341.1 204L341.4 208.1L342.2 212.2L343.3 216.4L344.8 220.8L346.5 225.4L348.4 230.1L350.3 235L352.1 240L353.7 245.1L354.9 250.3L355.8 255.6L356.1 260.8L355.8 265.8L354.8 270.7L353.2 275.3L351 279.7L348.1 283.6L344.6 287.2L340.7 290.4L336.2 293.2L331.5 295.5L326.5 297.6L321.4 299.3L316.3 300.8L311.3 302.1L306.4 303.4L301.7 304.7L297.4 306.1L293.3 307.7L289.6 309.6L286.2 311.8L283.1 314.4L280.3 317.4L277.6 320.7L275.1 324.5L272.6 328.6L270.1 332.9L267.5 337.4L264.8 341.9L261.9 346.4L258.7 350.7L255.2 354.8L251.5 358.5L247.5 361.6L243.2 364.2L238.6 366.2L233.9 367.4L229.1 367.9L224.1 367.8L219.1 366.9L214.2 365.4L209.3 363.4L204.6 360.9L200 358.1L195.6 355.1L191.3 352L187.2 348.9L183.2 346L179.4 343.3L175.6 341L171.8 339.1L168 337.6L164.1 336.6L160.1 336L155.8 335.9L151.4 336.1L146.8 336.6L142 337.3L136.9 338.1L131.7 338.9L126.4 339.5L121 339.8L115.7 339.8L110.4 339.4L105.3 338.5L100.5 337L96 334.9L91.9 332.2L88.2 329L85.1 325.2L82.4 321L80.3 316.3L78.6 311.4L77.4 306.2L76.6 300.9L76.1 295.5L75.8 290.2L75.7 285L75.5 280L75.3 275.2L74.8 270.7L74.1 266.4L73 262.4L71.6 258.6L69.7 255.1L67.4 251.6L64.6 248.3L61.5 245L58 241.7L54.3 238.3L50.5 234.8L46.7 231.1L43 227.2L39.5 223.1L36.4 218.8L33.7 214.3L31.6 209.6L30.1 204.9L29.3 200L29.3 195.1L29.9 190.3L31.3 185.5L33.4 180.9L36 176.4L39.1 172.2L42.6 168.1L46.4 164.3L50.4 160.7L54.3 157.2L58.2 153.9L61.9 150.7L65.3 147.6L68.4 144.4L71 141.1L73.3 137.7L75.1 134.1L76.4 130.2L77.5 126.1L78.2 121.7L78.7 117.1L79.1 112.1L79.4 107L79.9 101.8L80.5 96.5L81.4 91.1L82.6 85.9L84.3 80.9L86.4 76.2L89 71.9L92.1 68.1L95.7 64.7L99.7 62L104.1 59.8L108.9 58.3L114 57.3L119.2 56.9L124.5 56.9L129.9 57.4L135.2 58.1L140.4 59L145.5 60L150.4 61L155.1 61.7L159.6 62.3L163.9 62.5L168 62.3L172 61.6L175.9 60.5L179.7 58.9L183.6 56.9L187.5 54.6L191.5 51.9L195.7 49L200 46.1L204.5 43.2L209.1 40.5L213.9 38.1L218.8 36L223.8 34.5L228.8 33.6L233.8 33.3L238.7 33.7L243.4 34.8L248 36.7L252.3 39.2L256.3 42.3L260 45.9L263.4 49.9L266.5 54.3L269.4 58.9L272 63.5L274.5 68.2L276.8 72.7L279.1 76.9L281.4 80.9L283.9 84.6L286.5 87.8L289.4 90.7L292.5 93.2L296 95.4L299.9 97.2L304 98.9L308.5 100.4L313.2 101.9L318.2 103.4L323.2 105L328.3 106.8L333.2 108.9L338 111.3L342.4 114.1L346.5 117.3L350 120.8L353 124.8L355.4 129L357.1 133.6L358.1 138.4L358.5 143.5L358.2 148.6L357.4 153.8L356.1 159L354.4 164.1L352.5 169.1L350.4 174L348.3 178.7L346.3 183.2L344.5 187.6L343.1 191.8L342 195.9L341.3 200Z"/><path d="M370.7 200L370.7 204.9L370.1 209.7L368.7 214.5L366.6 219.1L364 223.6L360.9 227.8L357.4 231.9L353.6 235.7L349.6 239.3L345.7 242.8L341.8 246.1L338.1 249.3L334.7 252.4L331.6 255.6L329 258.9L326.7 262.3L324.9 265.9L323.6 269.8L322.5 273.9L321.8 278.3L321.3 282.9L320.9 287.9L320.6 293L320.1 298.2L319.5 303.5L318.6 308.9L317.4 314.1L315.7 319.1L313.6 323.8L311 328.1L307.9 331.9L304.3 335.3L300.3 338L295.9 340.2L291.1 341.7L286 342.7L280.8 343.1L275.5 343.1L270.1 342.6L264.8 341.9L259.6 341L254.5 340L249.6 339L244.9 338.3L240.4 337.7L236.1 337.5L232 337.7L228 338.4L224.1 339.5L220.3 341.1L216.4 343.1L212.5 345.4L208.5 348.1L204.3 351L200 353.9L195.5 356.8L190.9 359.5L186.1 361.9L181.2 364L176.2 365.5L171.2 366.4L166.2 366.7L161.3 366.3L156.6 365.2L152 363.3L147.7 360.8L143.7 357.7L140 354.1L136.6 350.1L133.5 345.7L130.6 341.1L128 336.5L125.5 331.8L123.2 327.3L120.9 323.1L118.6 319.1L116.1 315.4L113.5 312.2L110.6 309.3L107.5 306.8L104 304.6L100.1 302.8L96 301.1L91.5 299.6L86.8 298.1L81.8 296.6L76.8 295L71.7 293.2L66.8 291.1L62 288.7L57.6 285.9L53.5 282.7L50 279.2L47 275.2L44.6 271L42.9 266.4L41.9 261.6L41.5 256.5L41.8 251.4L42.6 246.2L43.9 241L45.6 235.9L47.5 230.9L49.6 226L51.7 221.3L53.7 216.8L55.5 212.4L56.9 208.2L58 204.1L58.7 200L58.9 196L58.6 191.9L57.8 187.8L56.7 183.6L55.2 179.2L53.5 174.6L51.6 169.9L49.7 165L47.9 160L46.3 154.9L45.1 149.7L44.2 144.4L43.9 139.2L44.2 134.2L45.2 129.3L46.8 124.7L49 120.3L51.9 116.4L55.4 112.8L59.3 109.6L63.8 106.8L68.5 104.5L73.5 102.4L78.6 100.7L83.7 99.2L88.7 97.9L93.6 96.6L98.3 95.3L102.6 93.9L106.7 92.3L110.4 90.4L113.8 88.2L116.9 85.6L119.7 82.6L122.4 79.3L124.9 75.5L127.4 71.4L129.9 67.1L132.5 62.6L135.2 58.1L138.1 53.6L141.3 49.3L144.8 45.2L148.5 41.5L152.5 38.4L156.8 35.8L161.4 33.8L166.1 32.6L170.9 32.1L175.9 32.2L180.9 33.1L185.8 34.6L190.7 36.6L195.4 39.1L200 41.9L204.4 44.9L208.7 48L212.8 51.1L216.8 54L220.6 56.7L224.4 59L228.2 60.9L232 62.4L235.9 63.4L239.9 64L244.2 64.1L248.6 63.9L253.2 63.4L258 62.7L263.1 61.9L268.3 61.1L273.6 60.5L279 60.2L284.3 60.2L289.6 60.6L294.7 61.5L299.5 63L304 65.1L308.1 67.8L311.8 71L314.9 74.8L317.6 79L319.7 83.7L321.4 88.6L322.6 93.8L323.4 99.1L323.9 104.5L324.2 109.8L324.3 115L324.5 120L324.7 124.8L325.2 129.3L325.9 133.6L327 137.6L328.4 141.4L330.3 144.9L332.6 148.4L335.4 151.7L338.5 155L342 158.3L345.7 161.7L349.5 165.2L353.3 168.9L357 172.8L360.5 176.9L363.6 181.2L366.3 185.7L368.4 190.4L369.9 195.1L370.7 200Z"/><path d="M356.2 200L357.5 204.5L359.2 209.1L361.1 213.8L363 218.7L364.7 223.7L366.1 228.7L366.9 233.8L367 238.8L366.4 243.8L365.1 248.5L363.1 253L360.5 257.3L357.6 261.4L354.4 265.3L351.2 269.1L348.1 272.8L345.4 276.7L342.9 280.7L340.9 285L339.3 289.5L338 294.4L336.9 299.5L335.8 304.7L334.6 310.1L333.1 315.4L331.2 320.5L328.8 325.2L325.8 329.5L322.2 333.2L318.1 336.3L313.5 338.8L308.5 340.7L303.3 342.2L298 343.3L292.7 344.3L287.6 345.3L282.7 346.4L278 347.9L273.6 349.7L269.4 351.9L265.3 354.5L261.3 357.4L257.3 360.5L253.1 363.5L248.9 366.4L244.4 368.8L239.7 370.8L234.8 372L229.8 372.5L224.8 372.1L219.6 371.1L214.6 369.5L209.6 367.4L204.7 365L200 362.6L195.4 360.3L190.9 358.4L186.5 356.9L182.1 356L177.6 355.6L173.1 355.6L168.4 356.1L163.6 356.7L158.6 357.3L153.7 357.8L148.7 357.9L143.8 357.5L139.1 356.4L134.6 354.7L130.4 352.3L126.6 349.4L123 345.9L119.7 342.2L116.6 338.3L113.6 334.5L110.6 330.8L107.4 327.5L104 324.5L100.3 322L96.2 319.8L91.7 318L86.9 316.4L81.9 314.8L76.8 313.1L71.7 311.2L66.8 308.9L62.3 306.2L58.3 302.9L54.9 299.2L52.2 295L50 290.4L48.4 285.6L47.3 280.6L46.5 275.5L45.8 270.4L45 265.5L44 260.7L42.7 256.1L41 251.7L38.8 247.3L36.2 243L33.4 238.8L30.3 234.4L27.3 229.9L24.6 225.2L22.3 220.4L20.6 215.4L19.6 210.3L19.5 205.2L20.2 200L21.6 194.9L23.7 189.9L26.3 185.1L29.2 180.4L32.2 175.9L35 171.5L37.6 167.1L39.8 162.7L41.5 158.3L42.7 153.8L43.5 149.2L44.1 144.4L44.5 139.4L44.9 134.5L45.6 129.5L46.6 124.6L48.2 119.9L50.4 115.5L53.2 111.5L56.7 107.9L60.6 104.7L65.1 102L69.7 99.5L74.5 97.4L79.2 95.3L83.7 93.3L87.9 91L91.7 88.5L95.1 85.6L98.1 82.4L100.8 78.7L103.3 74.6L105.8 70.4L108.4 66L111.1 61.6L114.1 57.6L117.5 53.9L121.2 50.7L125.3 48.2L129.8 46.3L134.5 45L139.4 44.3L144.3 44L149.3 44L154.2 44L159 43.9L163.6 43.5L168.1 42.7L172.5 41.4L176.9 39.6L181.3 37.3L185.8 34.7L190.4 31.9L195.1 29.1L200 26.6L205 24.5L210.1 23L215.3 22.2L220.4 22.2L225.4 23L230.4 24.6L235.1 26.8L239.7 29.4L244.1 32.4L248.3 35.4L252.5 38.3L256.7 41L261 43.3L265.4 45.2L270 46.7L274.8 47.9L279.8 48.8L284.9 49.6L290.1 50.6L295.2 51.8L300.2 53.4L304.9 55.6L309.2 58.4L312.9 61.9L316.2 65.9L318.9 70.5L321.1 75.4L322.8 80.6L324.3 85.9L325.6 91.1L326.9 96.2L328.4 101L330.2 105.4L332.3 109.5L334.8 113.4L337.7 116.9L341 120.4L344.5 123.8L348 127.2L351.4 130.9L354.5 134.7L357.1 138.8L359.2 143.2L360.5 147.8L361.2 152.7L361.2 157.6L360.6 162.6L359.6 167.7L358.4 172.6L357.2 177.4L356.1 182.1L355.4 186.7L355.1 191.1L355.4 195.6L356.2 200Z"/><path d="M372 200L374.5 205L377.2 210.1L379.8 215.4L382.2 220.9L384.3 226.5L386 232.2L387.1 237.9L387.7 243.7L387.6 249.3L386.8 254.9L385.3 260.2L383.1 265.3L380.2 270.1L376.6 274.6L372.6 278.8L368.1 282.6L363.3 286.1L358.2 289.3L353.1 292.3L347.9 295.1L342.9 297.7L338 300.3L333.4 302.9L329.2 305.6L325.3 308.5L321.7 311.7L318.5 315.2L315.6 319L313 323.1L310.5 327.6L308.2 332.3L305.9 337.4L303.6 342.6L301.1 347.9L298.5 353.2L295.5 358.4L292.3 363.4L288.7 368.1L284.7 372.3L280.4 376L275.7 379.1L270.7 381.6L265.4 383.3L259.9 384.4L254.2 384.7L248.5 384.4L242.7 383.5L236.9 382.1L231.2 380.3L225.6 378.2L220.2 375.9L214.9 373.6L209.8 371.3L204.8 369.3L200 367.5L195.3 366.1L190.6 365.1L185.9 364.5L181.1 364.5L176.3 364.8L171.4 365.5L166.2 366.6L161 367.9L155.5 369.3L149.9 370.7L144.1 372L138.2 373.1L132.3 373.8L126.4 374.2L120.6 373.9L114.9 373.1L109.4 371.7L104.2 369.6L99.4 366.8L95 363.4L91 359.4L87.4 354.9L84.3 350L81.7 344.7L79.4 339.2L77.4 333.5L75.7 327.9L74.2 322.2L72.8 316.8L71.3 311.5L69.8 306.5L68 301.8L66 297.4L63.7 293.2L60.9 289.4L57.8 285.7L54.3 282.3L50.5 278.9L46.3 275.6L41.9 272.2L37.3 268.8L32.7 265.2L28.1 261.3L23.7 257.3L19.6 253L15.9 248.4L12.7 243.5L10.2 238.5L8.3 233.2L7.1 227.7L6.7 222.2L7 216.6L8.1 211L9.7 205.4L12 200L14.7 194.7L17.8 189.6L21.1 184.6L24.5 179.9L27.9 175.3L31.2 170.8L34.3 166.4L37.1 162.1L39.4 157.8L41.4 153.4L42.9 149L44 144.3L44.7 139.5L45 134.5L45.1 129.3L45 123.8L44.9 118.1L44.7 112.3L44.8 106.4L45.1 100.4L45.7 94.5L46.8 88.7L48.4 83.1L50.5 77.7L53.2 72.8L56.5 68.3L60.3 64.3L64.7 60.8L69.5 57.9L74.8 55.5L80.3 53.6L86.1 52.3L92 51.3L97.9 50.7L103.8 50.4L109.6 50.1L115.3 49.9L120.7 49.7L125.9 49.3L130.8 48.6L135.6 47.5L140.1 46.1L144.4 44.3L148.7 42L152.8 39.3L156.9 36.2L161.1 32.8L165.4 29.3L169.8 25.5L174.4 21.8L179.1 18.2L184.1 14.9L189.2 11.9L194.6 9.4L200 7.5L205.5 6.2L211.1 5.7L216.7 5.9L222.2 6.8L227.5 8.5L232.7 10.8L237.7 13.7L242.5 17.2L247 21.1L251.3 25.3L255.4 29.6L259.2 34L262.9 38.4L266.5 42.6L270.1 46.5L273.7 50.1L277.4 53.3L281.3 56.1L285.3 58.5L289.6 60.6L294.2 62.3L299 63.7L304.2 64.9L309.6 66L315.1 67.1L320.9 68.3L326.6 69.7L332.4 71.4L338 73.3L343.4 75.8L348.5 78.6L353.1 81.9L357.2 85.8L360.8 90L363.8 94.7L366.1 99.8L367.8 105.2L368.9 110.9L369.4 116.7L369.3 122.7L368.9 128.6L368.1 134.5L367.1 140.4L366.1 146L365 151.6L364.1 156.9L363.4 162L363 167L363 171.8L363.5 176.5L364.4 181.1L365.7 185.8L367.5 190.4L369.6 195.2L372 200Z"/><path d="M388 200L385.3 205.3L382.2 210.4L378.9 215.4L375.5 220.1L372.1 224.7L368.8 229.2L365.7 233.6L362.9 237.9L360.6 242.2L358.6 246.6L357.1 251L356 255.7L355.3 260.5L355 265.5L354.9 270.7L355 276.2L355.1 281.9L355.3 287.7L355.2 293.6L354.9 299.6L354.3 305.5L353.2 311.3L351.6 316.9L349.5 322.3L346.8 327.2L343.5 331.7L339.7 335.7L335.3 339.2L330.5 342.1L325.2 344.5L319.7 346.4L313.9 347.7L308 348.7L302.1 349.3L296.2 349.6L290.4 349.9L284.7 350.1L279.3 350.3L274.1 350.7L269.2 351.4L264.4 352.5L259.9 353.9L255.6 355.7L251.3 358L247.2 360.7L243.1 363.8L238.9 367.2L234.6 370.7L230.2 374.5L225.6 378.2L220.9 381.8L215.9 385.1L210.8 388.1L205.4 390.6L200 392.5L194.5 393.8L188.9 394.3L183.3 394.1L177.8 393.2L172.5 391.5L167.3 389.2L162.3 386.3L157.5 382.8L153 378.9L148.7 374.7L144.6 370.4L140.8 366L137.1 361.6L133.5 357.4L129.9 353.5L126.3 349.9L122.6 346.7L118.7 343.9L114.7 341.5L110.4 339.4L105.8 337.7L101 336.3L95.8 335.1L90.4 334L84.9 332.9L79.1 331.7L73.4 330.3L67.6 328.6L62 326.7L56.6 324.2L51.5 321.4L46.9 318.1L42.8 314.2L39.2 310L36.2 305.3L33.9 300.2L32.2 294.8L31.1 289.1L30.6 283.3L30.7 277.3L31.1 271.4L31.9 265.5L32.9 259.6L33.9 254L35 248.4L35.9 243.1L36.6 238L37 233L37 228.2L36.5 223.5L35.6 218.9L34.3 214.2L32.5 209.6L30.4 204.8L28 200L25.5 195L22.8 189.9L20.2 184.6L17.8 179.1L15.7 173.5L14 167.8L12.9 162.1L12.3 156.3L12.4 150.7L13.2 145.1L14.7 139.8L16.9 134.7L19.8 129.9L23.4 125.4L27.4 121.2L31.9 117.4L36.7 113.9L41.8 110.7L46.9 107.7L52.1 104.9L57.1 102.3L62 99.7L66.6 97.1L70.8 94.4L74.7 91.5L78.3 88.3L81.5 84.8L84.4 81L87 76.9L89.5 72.4L91.8 67.7L94.1 62.6L96.4 57.4L98.9 52.1L101.5 46.8L104.5 41.6L107.7 36.6L111.3 31.9L115.3 27.7L119.6 24L124.3 20.9L129.3 18.4L134.6 16.7L140.1 15.6L145.8 15.3L151.5 15.6L157.3 16.5L163.1 17.9L168.8 19.7L174.4 21.8L179.8 24.1L185.1 26.4L190.2 28.7L195.2 30.7L200 32.5L204.7 33.9L209.4 34.9L214.1 35.5L218.9 35.5L223.7 35.2L228.6 34.5L233.8 33.4L239 32.1L244.5 30.7L250.1 29.3L255.9 28L261.8 26.9L267.7 26.2L273.6 25.8L279.4 26.1L285.1 26.9L290.6 28.3L295.8 30.4L300.6 33.2L305 36.6L309 40.6L312.6 45.1L315.7 50L318.3 55.3L320.6 60.8L322.6 66.5L324.3 72.1L325.8 77.8L327.2 83.2L328.7 88.5L330.2 93.5L332 98.2L334 102.6L336.3 106.8L339.1 110.6L342.2 114.3L345.7 117.7L349.5 121.1L353.7 124.4L358.1 127.8L362.7 131.2L367.3 134.8L371.9 138.7L376.3 142.7L380.4 147L384.1 151.6L387.3 156.5L389.8 161.5L391.7 166.8L392.9 172.3L393.3 177.8L393 183.4L391.9 189L390.3 194.6L388 200Z"/></svg><div class="opener-in"><p class="opener-no">Chương 2</p><h1>Các loại kiểm thử — tầng, kỹ thuật, mục đích và bằng chứng nghiệm thu</h1><p class="opener-sum">Phân loại test theo tầng, kỹ thuật và mục đích; biết bằng chứng nào chứng minh đã test.</p><p class="opener-meta">Đọc khoảng 25 phút</p></div></header><div class="page"><article class="prose"><section class="sec sec-muc-tieu"><h2 id="muc-tieu-hoc">Mục tiêu học</h2>
 <ul>
-<li>Phân biệt Manual testing và Automation testing, biết khi nào loại nào phù hợp hơn.</li>
-<li>Giải thích được &quot;Testing Pyramid&quot; và vị trí của Unit / Integration / E2E test trong đó.</li>
-<li>Viết được ví dụ cụ thể phân biệt Unit test và Integration test bằng code thật.</li>
-<li>Hiểu Regression test là gì và vì sao nó gắn liền chặt chẽ với automation test.</li>
+<li>Phân loại một test theo ba câu hỏi: ở <strong>tầng</strong> nào, bằng <strong>kỹ thuật</strong> gì, nhằm <strong>mục đích</strong> gì.</li>
+<li>Phân biệt các cặp hay nhầm: E2E và UAT, API và integration, retest và regression, quét bảo mật
+và pentest.</li>
+<li>Với mỗi loại test, nêu được căn cứ, điều kiện chuẩn bị, cách làm, kết quả mong đợi, bằng chứng
+và người ký nhận.</li>
+<li>Chạy được unit test và integration test bằng code thật.</li>
+<li>Biết Playwright phù hợp với loại test nào, và loại nào cần công cụ khác.</li>
 </ul>
 <blockquote>
-<p>Code mẫu: <code>code/ch02-loai-kiem-thu/</code> — một module tính tiền giỏ hàng nhỏ, có cả unit test và
-integration test chạy được bằng <code>node</code>, không cần cài gì thêm.</p>
+<p>Code mẫu: <a class="src" href="https://github.com/phamtuanchip/playwright_book/tree/main/code/ch02-loai-kiem-thu"><code>code/ch02-loai-kiem-thu/</code></a> — module tính tiền giỏ hàng, có unit test và integration
+test chạy bằng <code>node</code>, không cần cài thêm gì.</p>
 </blockquote>
-<h2>2.1. Manual Testing vs Automation Testing</h2>
-<p><strong>Manual testing</strong>: con người trực tiếp thao tác trên ứng dụng (click, nhập liệu, quan sát) để
-kiểm tra kết quả có đúng như mong đợi không — không có code nào &quot;tự chạy&quot; test.</p>
-<p><strong>Automation testing</strong>: viết code để tự động thực hiện lại các bước thao tác và tự động so sánh
-kết quả — như các test Playwright mà sách này sẽ dạy từ Phần IV.</p>
-<table>
+</section><section class="sec sec-chuyen dropcap"><h2 id="cau-chuyen-test-roi-nghia-la-gi">Câu chuyện: &quot;Test rồi&quot; nghĩa là gì?</h2>
+<p>Chiều thứ năm, tổng tiền trên đơn hàng bị sai. Dũng nói phần của anh đã test rồi. Phúc, người viết giao diện, cũng nói đã test rồi. Hà mở kết quả của cả hai ra xem, và cả hai đều nói thật.</p>
+<p>Dũng có unit test cho từng hàm: cộng tiền, giảm giá, định dạng số. Phúc đã bấm thử nút Đặt hàng và thấy đơn được tạo. Lỗi nằm ở đúng chỗ không ai nhìn: hàm ghép các bước lại truyền nhầm số tiền chưa giảm.</p>
+<p>Chị Ngân, trưởng nhóm QA, viết lên bảng một câu: &quot;Đừng hỏi đã test chưa. Hỏi: test ở tầng nào, để tìm loại lỗi nào, và bằng chứng đâu?&quot; Chương này là câu trả lời đầy đủ cho câu hỏi đó, và bài tập 2 cho bạn tự tay tạo ra đúng lỗi trên.</p>
+</section><h2 id="2-1-mot-tinh-huong-nhieu-loai-test">2.1. Một tình huống, nhiều loại test</h2>
+<p>Một cửa hàng online giả lập có chức năng <strong>đặt hàng</strong>. Khách mua 2 áo giá 150.000 đ và 1 mũ giá
+100.000 đ, nhập mã giảm 10%. Hệ thống phải tính ra <strong>360.000 đ</strong>, tạo một đơn và trừ tồn kho.</p>
+<p>&quot;Test chức năng này&quot; có thể là gọi hàm tính tiền, gửi request tới API, bấm nút trên trình duyệt,
+hoặc mời chủ cửa hàng dùng thử. Chúng không loại trừ nhau. Hãy hỏi ba câu:</p>
+<ol>
+<li><strong>Tầng nào?</strong> Một hàm, vài phần ghép lại, cả hệ thống, hay việc nghiệm thu?</li>
+<li><strong>Kỹ thuật, bề mặt nào?</strong> Qua API hay UI? Tay hay tự động? Có nhìn vào code không?</li>
+<li><strong>Mục đích gì?</strong> Kiểm chức năng, kiểm lại lỗi vừa sửa, đo tải, hay tìm lỗ hổng?</li>
+</ol>
+<p>Một test có thể mang nhiều nhãn. Ví dụ: &quot;test tự động, qua API, ở tầng integration, thuộc bộ
+regression&quot;.</p>
+<blockquote>
+<p>Cửa hàng này chỉ là ví dụ trên giấy; mọi số liệu đều giả lập. Demo app của sách (<a class="xref" href="../part3-setup/ch09-demo-app.html">Chương 9</a>) không
+có chức năng đặt hàng.</p>
+</blockquote>
+<h3 id="sau-cau-hoi-cho-moi-loai-test">Sáu câu hỏi cho mọi loại test</h3>
+<div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
-<th>Tiêu chí</th>
-<th>Manual Testing</th>
-<th>Automation Testing</th>
+<th>Câu hỏi</th>
+<th>Ý nghĩa</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Tốc độ chạy lại (regression)</td>
-<td>Chậm, tốn nhân lực mỗi lần</td>
-<td>Nhanh, chạy lại bao nhiêu lần cũng được với chi phí gần như 0</td>
+<td><strong>Căn cứ</strong> (test basis)</td>
+<td>Dựa vào đâu để biết phải kiểm gì: code, OpenAPI, tiêu chí nghiệm thu (AC), SLO...</td>
 </tr>
 <tr>
-<td>Chi phí ban đầu</td>
-<td>Thấp (không cần viết code)</td>
-<td>Cao hơn (cần thời gian viết &amp; bảo trì test)</td>
+<td><strong>Chuẩn bị</strong> (prerequisites)</td>
+<td>Bản build, môi trường, dữ liệu, tài khoản, mock</td>
 </tr>
 <tr>
-<td>Phù hợp với</td>
-<td>Exploratory testing, UI/UX review, test một lần, case phức tạp/hiếm</td>
-<td>Test lặp lại nhiều lần (regression), test chạy trong CI/CD</td>
+<td><strong>Cách làm</strong></td>
+<td>Các bước hoặc kỹ thuật thực hiện</td>
 </tr>
 <tr>
-<td>Độ tin cậy khi lặp lại</td>
-<td>Phụ thuộc con người, dễ bỏ sót bước</td>
-<td>Nhất quán tuyệt đối — chạy đúng y hệt mỗi lần</td>
+<td><strong>Đúng khi</strong> (test oracle)</td>
+<td>Kết quả mong đợi, đủ rõ để hai người cùng kết luận giống nhau</td>
 </tr>
 <tr>
-<td>Phát hiện lỗi UI/UX tinh tế</td>
-<td>Tốt (con người &quot;cảm&quot; được cái gì &quot;trông sai&quot;)</td>
-<td>Kém hơn, trừ khi có visual testing chuyên biệt (Chương 21)</td>
+<td><strong>Bằng chứng</strong></td>
+<td>Log, report, ảnh, số đo để người khác kiểm lại</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong> (exit criteria)</td>
+<td>Điều kiện dừng và người chịu trách nhiệm xác nhận</td>
 </tr>
 </tbody>
-</table>
-<p><strong>Quan trọng:</strong> Automation testing không thay thế hoàn toàn Manual testing. Automation giỏi ở việc
-lặp lại chính xác một kịch bản đã biết trước (regression); Manual/Exploratory testing giỏi ở việc
-tìm ra những lỗi <em>chưa ai nghĩ tới</em>. Một đội QA trưởng thành dùng cả hai, không chọn một bỏ một.</p>
-<h2>2.2. Testing Pyramid: Unit → Integration → E2E</h2>
-<div class="mermaid-wrap"><pre class="mermaid">
-flowchart TD
-    E2E[&quot;E2E Test&lt;br/&gt;(ít nhất, chậm nhất, gần với người dùng thật nhất)&quot;]
-    INT[&quot;Integration Test&lt;br/&gt;(vừa phải)&quot;]
-    UNIT[&quot;Unit Test&lt;br/&gt;(nhiều nhất, nhanh nhất, cô lập nhất)&quot;]
-    E2E --&gt; INT --&gt; UNIT
-</pre></div>
-<p><strong>Testing Pyramid</strong> là mô hình khuyến nghị về <em>tỉ lệ</em> giữa các cấp độ test: viết <strong>nhiều</strong> unit
-test (nhanh, rẻ, chạy trong mili-giây), <strong>vừa phải</strong> integration test, và <strong>ít</strong> E2E test (chậm,
-đắt, nhưng gần nhất với trải nghiệm người dùng thật). Lý do: một test E2E chạy qua cả trình duyệt
-thật có thể mất vài giây, trong khi một unit test chạy trong vài mili-giây — nếu suite test của
-bạn toàn E2E, chạy hàng nghìn test sẽ mất hàng giờ.</p>
-<h3>Unit test</h3>
-<p>Kiểm thử <strong>một đơn vị nhỏ nhất có thể</strong> (thường là một hàm/function), <strong>cô lập hoàn toàn</strong> khỏi
-phần còn lại của hệ thống — không gọi database thật, không gọi API thật, không cần trình duyệt.</p>
-<pre><code class="language-js">// cart.js — hàm cần test
+</table></div>
+<p>Thiếu căn cứ thì không biết thế nào là đúng. Thiếu bằng chứng thì chữ &quot;đã test&quot; không kiểm lại được.
+Người ký nhận trong các bảng dưới là gợi ý; mỗi đội cần ghi rõ trong test plan (<a class="xref" href="../part1-qa-fundamentals/ch03-test-case-plan-bug.html">Chương 3</a>).</p>
+<h2 id="2-2-bang-tra-nhanh">2.2. Bảng tra nhanh</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Loại</th>
+<th>Kiểm cái gì</th>
+<th>Ví dụ đặt hàng</th>
+<th>Ai làm</th>
+<th>Khi nào</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit</td>
+<td>Một hàm, một module</td>
+<td>Giảm 10% của 400.000 đ</td>
+<td>Dev</td>
+<td>Mỗi commit, CI</td>
+</tr>
+<tr>
+<td>Component (UI)</td>
+<td>Một thành phần giao diện</td>
+<td>Ô mã giảm giá báo lỗi</td>
+<td>Dev frontend</td>
+<td>Mỗi PR</td>
+</tr>
+<tr>
+<td>Integration</td>
+<td>Các phần ghép với nhau</td>
+<td>API ghi đơn vào DB</td>
+<td>Dev, QA</td>
+<td>CI</td>
+</tr>
+<tr>
+<td>Contract</td>
+<td>Hai bên giữ đúng giao ước</td>
+<td>Web và API cùng hiểu <code>total</code> là số</td>
+<td>Dev hai bên</td>
+<td>CI</td>
+</tr>
+<tr>
+<td>System</td>
+<td>Cả hệ thống theo yêu cầu</td>
+<td>Đặt, hủy, hoàn kho</td>
+<td>QA</td>
+<td>Staging</td>
+</tr>
+<tr>
+<td>E2E</td>
+<td>Một luồng xuyên hệ thống</td>
+<td>Từ giỏ hàng tới email xác nhận</td>
+<td>QA, dev</td>
+<td>CI, staging</td>
+</tr>
+<tr>
+<td>UAT</td>
+<td>Có dùng được cho nghiệp vụ không</td>
+<td>Chủ cửa hàng xử lý một ngày bán giả lập</td>
+<td>Người dùng nghiệp vụ</td>
+<td>UAT, trước release</td>
+</tr>
+<tr>
+<td>Smoke</td>
+<td>Bản build có đáng test tiếp không</td>
+<td>Mở trang, đặt được một đơn</td>
+<td>Tự động hoặc QA</td>
+<td>Sau mỗi lần deploy</td>
+</tr>
+<tr>
+<td>Regression</td>
+<td>Phần cũ có bị hỏng không</td>
+<td>Đơn không mã vẫn tính đúng</td>
+<td>Chủ yếu tự động</td>
+<td>PR, hằng đêm</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Tốc độ, sức chịu tải</td>
+<td>Nhiều người đặt cùng lúc</td>
+<td>Dev, QA hiệu năng, SRE</td>
+<td>Staging đủ giống production</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Lỗ hổng, quyền truy cập</td>
+<td>Khách A không xem được đơn của B</td>
+<td>Dev, QA, chuyên gia bảo mật</td>
+<td>CI và theo đợt</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Người khuyết tật dùng được không</td>
+<td>Đặt hàng chỉ bằng bàn phím</td>
+<td>Dev, QA, người dùng</td>
+<td>PR và trước release</td>
+</tr>
+<tr>
+<td>Recovery</td>
+<td>Khôi phục sau sự cố</td>
+<td>Phục hồi bảng đơn từ backup</td>
+<td>SRE, DBA</td>
+<td>Diễn tập định kỳ</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-3-theo-tang-tu-mot-ham-toi-nghiem-thu">2.3. Theo tầng: từ một hàm tới nghiệm thu</h2>
+<p>Đây là trục trả lời &quot;phạm vi lớn tới đâu&quot;.</p>
+<h3 id="unit-va-component">Unit và component</h3>
+<p><strong>Unit test</strong> kiểm phần nhỏ nhất có thể tách riêng, thường là một hàm. Nó không gọi database, mạng
+hay trình duyệt thật.</p>
+<figure class="code" data-lines="7"><figcaption><span>JavaScript</span></figcaption><pre tabindex="0"><code class="language-js">// cart.js — hàm cần test (rút gọn)
 function applyDiscount(subtotal, discountPercent) {
   return subtotal - (subtotal * discountPercent) / 100;
 }
 
-// unit test: chỉ gọi MỘT hàm này, không liên quan gì tới hàm khác
+// unit test: chỉ gọi MỘT hàm này
 assert.strictEqual(applyDiscount(200000, 10), 180000);
-</code></pre>
-<h3>Integration test</h3>
-<p>Kiểm thử <strong>nhiều đơn vị phối hợp với nhau</strong> — ví dụ hàm A gọi hàm B, hoặc code gọi vào một
-database/API thật (hay bản giả lập gần giống thật). Mục đích: bắt các lỗi chỉ xuất hiện khi các
-phần <em>ghép lại</em>, dù từng phần riêng lẻ đều đúng.</p>
-<pre><code class="language-js">// calculateTotal() bên trong gọi cả calculateSubtotal + applyDiscount + formatCurrencyVND
-// integration test xác minh cả 3 hàm này ăn khớp khi phối hợp
+</code></pre></figure>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Unit backend</th>
+<th>Unit frontend</th>
+<th>Component (UI)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Quy tắc tính tiền, chữ ký hàm, code</td>
+<td>Quy tắc định dạng, validate, state</td>
+<td>Thiết kế UI, props, các trạng thái</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Hàm tách được; mock đồng hồ, DB</td>
+<td>Hàm hoặc hook tách khỏi trang</td>
+<td>Component build được; mock API</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Giá trị thường, biên, lỗi: 0%, 100%, 150%</td>
+<td>Truyền input, so output</td>
+<td>Render riêng, thao tác, đổi props</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Giá trị trả về hoặc lỗi khớp quy tắc</td>
+<td>Chuỗi, state khớp quy tắc</td>
+<td>Nội dung, trạng thái và sự kiện đúng</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Log CI, báo cáo coverage</td>
+<td>Log CI, báo cáo coverage</td>
+<td>Report, ảnh khi fail</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>100% test pass, nhánh rủi ro đã phủ; reviewer duyệt PR</td>
+<td>Như unit backend</td>
+<td>Đủ trạng thái đã thống nhất; reviewer frontend duyệt</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Coi chừng thuật ngữ:</strong> ISTQB dùng &quot;component testing&quot; gần như đồng nghĩa với unit testing. Trong
+giới frontend, &quot;component test&quot; thường là render một thành phần giao diện, như ở
+<a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch25-component-testing.html">Chương 25</a>.
+Khi họp, hãy hỏi lại người nói đang theo nghĩa nào.</p>
+<h3 id="integration-system-va-acceptance-uat">Integration, system và acceptance (UAT)</h3>
+<p><strong>Integration test</strong> tìm lỗi ở chỗ ghép: gọi sai hàm, sai kiểu dữ liệu, sai câu truy vấn, quên
+transaction.</p>
+<figure class="code" data-lines="3"><figcaption><span>JavaScript</span></figcaption><pre tabindex="0"><code class="language-js">// calculateTotal() gọi calculateSubtotal + applyDiscount + formatCurrencyVND
+// test này xác minh ba hàm nối với nhau đúng
 assert.strictEqual(calculateTotal(items, 10), &quot;360.000 đ&quot;);
-</code></pre>
-<p>→ Chạy thử cả hai loại test này với code thật ở <code>code/ch02-loai-kiem-thu/</code> (xem README trong đó
-để thấy ví dụ cụ thể một lỗi mà unit test <strong>không</strong> bắt được nhưng integration test bắt được).</p>
-<h3>E2E test (End-to-End)</h3>
-<p>Kiểm thử <strong>toàn bộ luồng người dùng thật</strong>, từ đầu đến cuối, thường qua giao diện thật (trình
-duyệt thật đối với web app) — gần nhất với trải nghiệm người dùng, nhưng cũng chậm nhất và dễ vỡ
-nhất (flaky) nếu viết không cẩn thận.</p>
-<pre><code class="language-ts">// Playwright E2E test — cú pháp thật, sẽ học chi tiết từ Chương 11.
-// Đây là một luồng thật: mở trình duyệt, điền form, bấm nút, kiểm tra kết quả.
+</code></pre></figure>
+<p>Đây là integration ở phạm vi rất hẹp, ngay trong một tiến trình. Trong dự án thật, từ này thường chỉ
+việc ghép API với database, hàng đợi hoặc dịch vụ khác.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Integration (API/DB)</th>
+<th>System</th>
+<th>Acceptance / UAT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Thiết kế, schema, giao ước giữa các phần</td>
+<td>PRD, AC, yêu cầu phi chức năng</td>
+<td>AC nghiệp vụ, quy trình làm việc, vai trò</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>DB test hoặc emulator, migration, seed; mock cổng thanh toán</td>
+<td>Bản build đầy đủ trên staging, tài khoản từng vai trò</td>
+<td>Bản đã qua system test, dữ liệu giống thật đã ẩn danh, người dùng nghiệp vụ</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Gọi qua chỗ ghép, đọc lại DB, thử lỗi giữa chừng</td>
+<td>Chạy test case theo yêu cầu, cả luồng lỗi</td>
+<td>Người dùng tự làm công việc của họ theo kịch bản</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Dữ liệu nhất quán; lỗi thì rollback</td>
+<td>Hành vi khớp yêu cầu</td>
+<td>Hoàn thành được việc, đúng AC</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Log CI, trạng thái DB trước và sau</td>
+<td>Test report, bug report</td>
+<td>Biên bản UAT, danh sách tồn đọng</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Các chỗ ghép rủi ro đều pass; dev lead</td>
+<td>Không còn lỗi chặn; QA lead</td>
+<td>Đạt AC, tồn đọng được chấp nhận; <strong>chủ nghiệp vụ ký</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Full UAT&quot; thường là quy ước nội bộ: nghiệm thu mọi nghiệp vụ với mọi vai trò. Dù &quot;full&quot;, nó
+<strong>không thay</strong> cho regression, security hay performance test. Có thể dùng automation để chuẩn bị dữ
+liệu hoặc chạy lại kịch bản, nhưng script pass không thay được chữ ký của người chịu trách nhiệm
+nghiệp vụ.</p>
+<h3 id="e2e-la-pham-vi-luong-khong-phai-test-qua-ui">E2E là phạm vi luồng, không phải &quot;test qua UI&quot;</h3>
+<p><strong>E2E (end-to-end)</strong> đi hết một luồng qua các phần của hệ thống. Luồng thường bắt đầu từ trình duyệt,
+nhưng cũng có thể bắt đầu từ API hoặc một tác vụ chạy nền. Ví dụ: gửi đơn qua API đối tác, rồi kiểm
+kho và email xác nhận.</p>
+<figure class="code" data-lines="6"><figcaption><span>TypeScript</span></figcaption><pre tabindex="0"><code class="language-ts">// Playwright E2E test — sẽ học chi tiết từ Chương 11.
 await page.goto(&quot;/login&quot;);
 await page.getByLabel(&quot;Email&quot;).fill(&quot;demo@example.com&quot;);
 await page.getByLabel(&quot;Mật khẩu&quot;).fill(&quot;Password123!&quot;);
 await page.getByRole(&quot;button&quot;, { name: &quot;Đăng nhập&quot; }).click();
 await expect(page).toHaveURL(&quot;/dashboard&quot;);
-</code></pre>
-<p>Đây chính xác là TC-01 trong bộ test case ở Chương 1 (<code>code/ch01-sdlc/test-case-list-login.md</code>) —
-được hiện thực hoá thành automation test thật. Toàn bộ Phần IV của sách này tập trung vào việc viết
-loại test này bằng Playwright.</p>
-<h2>2.3. Regression Test</h2>
-<p><strong>Regression testing</strong> là việc chạy lại các test đã có (thường là một tập hợp lớn, gọi là
-<strong>regression suite</strong>) sau mỗi lần code thay đổi, để đảm bảo thay đổi mới <strong>không làm hỏng</strong> những
-gì đã hoạt động đúng trước đó.</p>
-<p>Regression test không phải là một <em>loại</em> test riêng theo kiểu Unit/Integration/E2E — mà là một
-<strong>mục đích sử dụng</strong>: bất kỳ test nào (unit, integration, hay E2E) đều có thể là một phần của
-regression suite, miễn là nó được chạy lại lặp đi lặp lại.</p>
-<p>Đây là điểm mà automation testing trở nên gần như bắt buộc: chạy tay lại 200 test case sau mỗi lần
-sửa code là không khả thi. Một regression suite tự động (chạy trong CI/CD — xem Chương 19) có thể
-chạy lại toàn bộ trong vài phút, mỗi khi có commit mới.</p>
-<h2>Bài tập</h2>
+</code></pre></figure>
+<p>Đoạn này hiện thực hoá TC-01 ở <a class="xref" href="../part1-qa-fundamentals/ch01-sdlc.html">Chương 1</a>, chạy trên demo app cục bộ.</p>
+<ul>
+<li><strong>Căn cứ:</strong> user journey và AC của luồng.</li>
+<li><strong>Chuẩn bị:</strong> hệ thống đã deploy, user test riêng, dữ liệu seed; dịch vụ ngoài dùng sandbox.</li>
+<li><strong>Cách làm:</strong> đi từ điểm đầu tới điểm cuối, kiểm cả kết quả ở phía sau.</li>
+<li><strong>Đúng khi:</strong> người dùng thấy kết quả đúng và dữ liệu cuối luồng đúng.</li>
+<li><strong>Bằng chứng:</strong> HTML report, trace, ảnh khi fail.</li>
+<li><strong>Đạt và ký nhận:</strong> các luồng quan trọng pass, test flaky đã có người xử lý; QA lead.</li>
+</ul>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hay nhầm</th>
+<th>Khác nhau ở đâu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E2E và UAT</td>
+<td>E2E hỏi &quot;luồng có chạy thông không?&quot;. UAT hỏi &quot;nghiệp vụ có chấp nhận không?&quot;</td>
+</tr>
+<tr>
+<td>API và integration</td>
+<td>API là <strong>bề mặt</strong> để gọi. Integration là <strong>tầng</strong>. API test có thể mock hết phía sau; integration test có thể không gọi API nào</td>
+</tr>
+<tr>
+<td>UI và E2E</td>
+<td>Test UI với API giả không đi hết hệ thống, nên chưa phải E2E đầy đủ</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-4-theo-be-mat-va-ky-thuat">2.4. Theo bề mặt và kỹ thuật</h2>
+<h3 id="api-ui-va-contract">API, UI và contract</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>API</th>
+<th>UI</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>OpenAPI, quy tắc quyền và mã lỗi</td>
+<td>Thiết kế, user journey, AC</td>
+<td>Giao ước giữa bên gọi và bên cung cấp</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>URL test, token của user test, payload</td>
+<td>Trình duyệt, user test, dữ liệu seed</td>
+<td>File giao ước có phiên bản, hai bên cùng dùng</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Gửi payload đúng, thiếu, sai quyền, gửi trùng</td>
+<td>Thao tác như người dùng</td>
+<td>Kiểm từng bên với giao ước, không cần chạy cả hai cùng lúc</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Mã trạng thái, body, quyền đúng đặc tả</td>
+<td>Người dùng thấy đúng nội dung, trạng thái</td>
+<td>Request, response hai bên đều hợp giao ước</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Request/response đã che token</td>
+<td>Report, trace, ảnh</td>
+<td>Kết quả đối chiếu theo phiên bản</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Endpoint trong phạm vi pass; dev lead hoặc QA</td>
+<td>Luồng ưu tiên pass; QA</td>
+<td>Không có thay đổi phá vỡ; chủ API và bên gọi</td>
+</tr>
+</tbody>
+</table></div>
+<p>Contract test pass chỉ nói rằng hai bên &quot;nói cùng ngôn ngữ&quot;. Nó không chứng minh tổng tiền tính đúng.</p>
+<h3 id="manual-automation-va-exploratory">Manual, automation và exploratory</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tiêu chí</th>
+<th>Manual</th>
+<th>Automation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chạy lại</td>
+<td>Tốn công người mỗi lần</td>
+<td>Tốn ít công hơn, nhưng vẫn có chi phí máy, bảo trì và đọc kết quả</td>
+</tr>
+<tr>
+<td>Chi phí ban đầu</td>
+<td>Thấp</td>
+<td>Cao hơn: viết test, dựng dữ liệu, CI</td>
+</tr>
+<tr>
+<td>Hợp với</td>
+<td>Thăm dò, đánh giá UX, việc hiếm khi lặp lại</td>
+<td>Kiểm tra ổn định, lặp nhiều lần</td>
+</tr>
+<tr>
+<td>Độ ổn định</td>
+<td>Phụ thuộc người làm</td>
+<td>Lặp lại đúng các bước, nhưng có thể <strong>flaky</strong> (lúc pass lúc fail) do dữ liệu, thời gian, môi trường</td>
+</tr>
+<tr>
+<td>Lỗi giao diện tinh tế</td>
+<td>Người dễ nhận ra</td>
+<td>Chỉ thấy điều đã được viết để kiểm; visual testing giúp thêm (<a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch21-visual-testing.html">Chương 21</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hai cách bổ trợ nhau. Cách chọn việc để tự động hoá nằm ở <a class="xref" href="../part2-qa-roles/ch05-automation-qa-la-gi.html">Chương 5</a>.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Manual theo kịch bản</th>
+<th>Automation</th>
+<th>Exploratory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Test case, AC</td>
+<td>Test case ổn định, có kết quả rõ</td>
+<td>Mục tiêu phiên (charter), rủi ro, lỗi cũ</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Build, dữ liệu, người hiểu nghiệp vụ</td>
+<td>Thêm: code test, CI, dữ liệu tự reset</td>
+<td>Build, giới hạn thời gian, công cụ ghi chú</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Làm từng bước, ghi kết quả</td>
+<td>Máy chạy bước và assertion</td>
+<td>Vừa học, vừa nghĩ test, vừa thử</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Khớp kết quả mong đợi</td>
+<td>Assertion pass</td>
+<td>So với yêu cầu, sản phẩm tương tự, kỳ vọng hợp lý</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Bảng pass/fail, ảnh</td>
+<td>Report, log, trace</td>
+<td>Ghi chú phiên, bug, câu hỏi mở</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Chạy hết case đã chọn; QA</td>
+<td>Pass, không giấu lỗi bằng retry; chủ bộ test</td>
+<td>Hết thời gian, đã trả lời charter; QA lead</td>
+</tr>
+</tbody>
+</table></div>
+<p>Exploratory không phải &quot;bấm lung tung&quot;. Một charter tốt: &quot;Trong 45 phút, thử mã giảm giá khi giỏ
+hàng thay đổi, tìm cách làm sai tổng tiền&quot;.</p>
+<h3 id="black-box-va-white-box">Black-box và white-box</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Black-box</th>
+<th>White-box</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Yêu cầu, đặc tả bên ngoài</td>
+<td>Code, nhánh, kiến trúc</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Bản chạy được, đặc tả</td>
+<td>Quyền đọc code, công cụ coverage</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Phân vùng tương đương, giá trị biên, bảng quyết định</td>
+<td>Thiết kế test cho từng câu lệnh, từng nhánh</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Output khớp đặc tả</td>
+<td>Output vẫn phải khớp đặc tả; coverage chỉ cho biết phần nào <strong>đã chạy</strong></td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Bảng case và kết quả</td>
+<td>Báo cáo coverage</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Phủ các nhóm và biên đã chọn; QA</td>
+<td>Đạt mức đội đặt ra, đã xem nhánh bỏ sót; dev lead</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ví dụ: đặc tả ghi &quot;giảm từ 0 đến 100%&quot;. Black-box chọn -1, 0, 100, 101. White-box mở code và kiểm
+nhánh <code>throw</code> đã được chạy.</p>
+<h2 id="2-5-theo-muc-dich-chuc-nang-va-thay-doi">2.5. Theo mục đích: chức năng và thay đổi</h2>
+<p><strong>Functional testing</strong> hỏi &quot;hệ thống làm đúng việc không?&quot;. Nó có mặt ở mọi tầng.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Functional</th>
+<th>Smoke</th>
+<th>Sanity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Yêu cầu, AC, quy tắc</td>
+<td>Vài luồng sống còn</td>
+<td>Phần vừa thay đổi</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Theo tầng đang test</td>
+<td>Build vừa deploy, một user test</td>
+<td>Build mới, ghi chú thay đổi</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Luồng đúng, luồng lỗi, biên, quyền</td>
+<td>Kiểm nhanh, rộng, nông</td>
+<td>Kiểm nhanh, hẹp, quanh chỗ sửa</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Kết quả khớp yêu cầu</td>
+<td>App mở, đăng nhập và đặt được đơn thử</td>
+<td>Phần sửa chạy hợp lý</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Test report gắn mã yêu cầu</td>
+<td>Log deploy, report ngắn</td>
+<td>Ghi chú kèm mã build</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>AC trong phạm vi pass; QA</td>
+<td>Pass hết mới test tiếp; fail thì chặn hoặc rollback; người trực release</td>
+<td>Đủ tin để test sâu; QA</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nhiều nơi dùng &quot;smoke&quot; và &quot;sanity&quot; như nhau. Sách tách ra để dễ học; quan trọng là đội bạn thống nhất
+một nghĩa.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Confirmation (retest)</th>
+<th>Regression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Câu hỏi</strong></td>
+<td>Lỗi này đã hết chưa?</td>
+<td>Việc sửa có làm hỏng chỗ khác không?</td>
+</tr>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Bug report và bước tái hiện</td>
+<td>Bộ test đang có, phân tích ảnh hưởng</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Build có bản sửa, đúng dữ liệu gây lỗi</td>
+<td>Build mới, dữ liệu reset</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Lặp lại đúng bước đã fail</td>
+<td>Chạy lại test cho phần <strong>không định đổi</strong></td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Kết quả đúng thay cho kết quả lỗi</td>
+<td>Hành vi cũ giữ nguyên</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Ảnh, log trước và sau, mã build</td>
+<td>Report so với lần chạy trước</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Hết lỗi; người báo lỗi hoặc QA đóng bug</td>
+<td>Không có lỗi mới chưa đánh giá; QA lead</td>
+</tr>
+</tbody>
+</table></div>
+<p>Regression là <strong>mục đích sử dụng</strong>, không phải một tầng: unit, API hay E2E test đều có thể nằm trong
+<strong>regression suite</strong>. Vì phải chạy lại nhiều lần, đây là nơi automation có lợi rõ nhất (<a class="xref" href="../part4-playwright-basics/ch19-cicd-github-actions.html">Chương 19</a>).</p>
+<h2 id="2-6-theo-muc-dich-chat-luong-phi-chuc-nang">2.6. Theo mục đích: chất lượng phi chức năng</h2>
+<p><strong>Non-functional testing</strong> hỏi &quot;hệ thống làm việc đó tốt tới mức nào?&quot;.</p>
+<h3 id="performance-load-stress-soak">Performance: load, stress, soak</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Load</th>
+<th>Stress</th>
+<th>Soak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>SLO, tải mục tiêu, traffic profile</td>
+<td>Giới hạn thiết kế, tải vượt đỉnh</td>
+<td>SLO khi chạy dài, lỗi rò rỉ từng gặp</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Môi trường riêng gần giống production, dữ liệu đủ lớn, giám sát</td>
+<td>Như load, thêm điều kiện dừng</td>
+<td>Như load, giữ môi trường nhiều giờ</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Tăng dần tới tải mục tiêu rồi giữ</td>
+<td>Tăng quá mục tiêu tới khi suy giảm</td>
+<td>Giữ tải vừa trong nhiều giờ</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Độ trễ p95, tỉ lệ lỗi trong SLO</td>
+<td>Hỏng có kiểm soát, tự hồi phục, không mất đơn</td>
+<td>Độ trễ, bộ nhớ, kết nối không xấu dần</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Biểu đồ thời gian, lỗi, tài nguyên, cấu hình</td>
+<td>Điểm gãy, thời gian hồi phục</td>
+<td>Biểu đồ xu hướng</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Đạt SLO; chủ dịch vụ và SRE</td>
+<td>Biết giới hạn, chấp nhận rủi ro; chủ dịch vụ</td>
+<td>Không suy giảm đáng kể; SRE</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>SLO</strong> (service level objective) là mục tiêu đo được, như &quot;95% request đặt hàng dưới 800 ms&quot;. Không
+có SLO thì chỉ có số đo, chưa thể kết luận đạt hay không. Chỉ bắn tải vào hệ thống bạn có quyền, đã
+báo người vận hành.</p>
+<h3 id="security-quet-khong-phai-la-pentest">Security: quét không phải là pentest</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Kiểm tra quyền</th>
+<th>Quét bảo mật (scan)</th>
+<th>Penetration testing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>Ma trận vai trò, threat model</td>
+<td>Danh mục lỗ hổng đã biết, danh sách thư viện</td>
+<td><strong>Phạm vi được cấp phép bằng văn bản</strong>, threat model, OWASP WSTG</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>User A, user B, admin giả lập</td>
+<td>Code hoặc môi trường test được phép quét</td>
+<td>Môi trường và tài khoản test, khung giờ, người liên hệ, điều kiện dừng, quy tắc xử lý dữ liệu</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Gọi API bằng vai trò không đủ quyền</td>
+<td>Công cụ quét tự động, người lọc báo động giả</td>
+<td>Chuyên gia kiểm chứng lỗ hổng có khai thác được không, chỉ trong phạm vi</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Bị từ chối, không lộ dữ liệu</td>
+<td>Không còn phát hiện vượt ngưỡng đã đặt</td>
+<td>Biện pháp bảo vệ chịu được các mối đe dọa trong phạm vi</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Request/response đã che token</td>
+<td>Báo cáo quét, lý do bỏ qua từng mục</td>
+<td>Báo cáo: mức độ, bằng chứng tối thiểu, cách khắc phục, kết quả <strong>retest</strong></td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Mọi ô trong ma trận đúng; QA và dev lead</td>
+<td>Mục nghiêm trọng đã xử lý; phụ trách bảo mật</td>
+<td>Lỗi nghiêm trọng đã sửa và retest, rủi ro còn lại được chấp nhận; phụ trách bảo mật và chủ hệ thống</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Threat model</strong> liệt kê thứ cần bảo vệ, ai có thể tấn công, bằng đường nào và cách phòng.</p>
+<blockquote>
+<p><strong>Chỉ pentest khi có phép bằng văn bản.</strong> Không thử trên website, API hay tài khoản của người khác,
+kể cả &quot;chỉ xem thôi&quot;. Phạm vi phải ghi rõ hệ thống nào được phép và không được phép. Gặp dữ liệu
+thật hoặc chạm hệ thống ngoài phạm vi: dừng và báo người liên hệ. Để luyện tập, dùng ứng dụng cố ý
+có lỗi chạy trên máy của bạn.</p>
+</blockquote>
+<p>Quét sạch không có nghĩa là an toàn: công cụ khó hiểu lỗi nghiệp vụ như &quot;sửa <code>orderId</code> để xem đơn của
+người khác&quot;. Pentest cũng chỉ phản ánh phạm vi và thời điểm đã kiểm.</p>
+<h3 id="accessibility-usability-compatibility">Accessibility, usability, compatibility</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Accessibility</th>
+<th>Usability</th>
+<th>Compatibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>WCAG 2.2, mức đội cam kết (thường AA)</td>
+<td>Mục tiêu người dùng, nhiệm vụ mẫu</td>
+<td>Danh sách trình duyệt, thiết bị hỗ trợ</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Bàn phím, trình đọc màn hình, công cụ quét</td>
+<td>Người tham gia đúng nhóm, bản dùng thử</td>
+<td>Trình duyệt, máy thật hoặc giả lập</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td>Quét tự động <strong>và</strong> thử tay</td>
+<td>Quan sát người dùng làm nhiệm vụ, không mớm</td>
+<td>Chạy luồng chính trên từng cấu hình</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Đạt tiêu chí, hoàn thành luồng bằng bàn phím</td>
+<td>Tỉ lệ hoàn thành, thời gian đạt mục tiêu</td>
+<td>Chức năng, bố cục đúng trên cấu hình hỗ trợ</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Kết quả quét, ghi chú thử tay</td>
+<td>Ghi chú phiên, chỗ vấp, số liệu</td>
+<td>Ma trận pass/fail kèm phiên bản</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Không còn lỗi chặn; QA và design</td>
+<td>Đạt mục tiêu; product và design</td>
+<td>Mọi cấu hình bắt buộc pass; QA</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quét tự động chỉ tìm được một phần lỗi accessibility. Giả lập mobile cũng không thay hết máy thật;
+xem <a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch24-cross-browser-mobile.html">Chương 24</a>.</p>
+<h3 id="recovery-va-reliability">Recovery và reliability</h3>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Recovery, backup/restore</th>
+<th>Reliability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Căn cứ</strong></td>
+<td>RTO (bao lâu phải chạy lại), RPO (được mất tối đa bao nhiêu dữ liệu)</td>
+<td>SLO về uptime và tỉ lệ lỗi, các kiểu hỏng đã biết</td>
+</tr>
+<tr>
+<td><strong>Chuẩn bị</strong></td>
+<td>Bản backup, môi trường tách riêng, runbook</td>
+<td>Môi trường được phép gây lỗi, giám sát</td>
+</tr>
+<tr>
+<td><strong>Cách làm</strong></td>
+<td><strong>Khôi phục thật</strong> vào môi trường tách riêng, bấm giờ</td>
+<td>Chạy lâu, ngắt một dịch vụ phụ, xem retry và timeout</td>
+</tr>
+<tr>
+<td><strong>Đúng khi</strong></td>
+<td>Số đơn và tổng tiền khớp, trong RTO/RPO</td>
+<td>Dịch vụ giữ SLO, không tạo đơn trùng</td>
+</tr>
+<tr>
+<td><strong>Bằng chứng</strong></td>
+<td>Nhật ký thời gian, kết quả đối chiếu</td>
+<td>Biểu đồ lỗi, dòng thời gian sự cố</td>
+</tr>
+<tr>
+<td><strong>Đạt và ký nhận</strong></td>
+<td>Đạt RTO/RPO; SRE hoặc DBA và chủ hệ thống</td>
+<td>Đạt SLO; chủ dịch vụ</td>
+</tr>
+</tbody>
+</table></div>
+<p>&quot;Có file backup&quot; chưa phải bằng chứng. Bằng chứng là một lần khôi phục thành công.</p>
+<h2 id="2-7-cung-chuc-nang-dat-hang-dau-vao-va-dau-ra-khac-nhau">2.7. Cùng chức năng đặt hàng, đầu vào và đầu ra khác nhau</h2>
+<p>Dùng lại đơn ở mục 2.1: tạm tính 400.000 đ, giảm 10%, còn 360.000 đ. Ngưỡng tải bên dưới là <strong>số giả
+định để minh hoạ</strong>, không phải chuẩn chung.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Đầu vào</th>
+<th>Kết quả mong đợi</th>
+<th>Bằng chứng</th>
+<th>Ký nhận</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unit</strong></td>
+<td>Quy tắc tính tiền; <code>applyDiscount(400000, 10)</code></td>
+<td>Trả về <code>360000</code>; 150% thì báo lỗi</td>
+<td>Log CI</td>
+<td>Reviewer PR</td>
+</tr>
+<tr>
+<td><strong>Component</strong></td>
+<td>Thiết kế ô mã giảm giá; mã hết hạn từ API giả</td>
+<td>Hiện &quot;Mã đã hết hạn&quot;, tổng không đổi</td>
+<td>Report, ảnh</td>
+<td>Reviewer frontend</td>
+</tr>
+<tr>
+<td><strong>Integration</strong></td>
+<td>Giao ước service–DB; DB test hoặc emulator, tồn kho 5 áo</td>
+<td>Có 1 đơn, tồn còn 3; lỗi giữa chừng thì không có đơn, tồn vẫn 5</td>
+<td>Log, DB trước và sau</td>
+<td>Dev lead</td>
+</tr>
+<tr>
+<td><strong>Contract</strong></td>
+<td>Giao ước web–API: <code>total</code> là số nguyên</td>
+<td>API đổi <code>total</code> sang chuỗi thì build fail</td>
+<td>Kết quả đối chiếu</td>
+<td>Chủ API và web</td>
+</tr>
+<tr>
+<td><strong>API</strong></td>
+<td>OpenAPI; token user test; payload đúng, thiếu, sai quyền</td>
+<td>201 với <code>total: 360000</code>; 400 khi thiếu; 401 khi không có token</td>
+<td>Request/response đã che token</td>
+<td>Dev lead, QA</td>
+</tr>
+<tr>
+<td><strong>UI/E2E</strong></td>
+<td>User journey; user test, thanh toán sandbox</td>
+<td>Thấy mã đơn và 360.000 đ; đơn có trong lịch sử</td>
+<td>Trace, report</td>
+<td>QA lead</td>
+</tr>
+<tr>
+<td><strong>UAT</strong></td>
+<td>AC nghiệp vụ; dữ liệu giống thật đã ẩn danh; vai trò bán hàng, kho, kế toán</td>
+<td>Ba vai trò xử lý xong đơn, số tiền khớp đối soát</td>
+<td>Biên bản UAT</td>
+<td><strong>Chủ nghiệp vụ</strong></td>
+</tr>
+<tr>
+<td><strong>Load</strong></td>
+<td>Tải mục tiêu 50 đơn/phút trong 30 phút; 80% xem hàng, 20% đặt</td>
+<td>p95 dưới 800 ms, lỗi dưới 1%, không trùng đơn</td>
+<td>Biểu đồ, cấu hình</td>
+<td>Chủ dịch vụ, SRE</td>
+</tr>
+<tr>
+<td><strong>Pentest</strong></td>
+<td>Văn bản cho phép trên staging; threat model: xem trộm đơn, sửa giá</td>
+<td>User A không đọc được đơn của B; server tự tính lại giá</td>
+<td>Mức độ, bằng chứng, cách sửa, retest</td>
+<td>Phụ trách bảo mật, chủ hệ thống</td>
+</tr>
+</tbody>
+</table></div>
+<p>Unit test không biết gì về token, còn UAT không quan tâm tên hàm. Vì <strong>căn cứ khác nhau</strong>, test này
+pass không thay được test kia.</p>
+<h2 id="2-8-sap-xep-test-kim-tu-thap-va-cac-cong-chat-luong">2.8. Sắp xếp test: kim tự tháp và các cổng chất lượng</h2>
+<figure class="figure"><div class="canvas"><pre class="mermaid">
+flowchart TD
+    E2E[&quot;E2E: ít, chậm, bao quát&quot;]
+    INT[&quot;Integration / API / Component: vừa phải&quot;]
+    UNIT[&quot;Unit: nhiều, nhanh, dễ tìm lỗi&quot;]
+    E2E --&gt; INT --&gt; UNIT
+</pre></div><figcaption><strong>Hình 2.1.</strong> Sơ đồ cho mục “2.8. Sắp xếp test: kim tự tháp và các cổng chất lượng”.</figcaption></figure>
+<p><strong>Testing Pyramid</strong> gợi ý viết nhiều test nhỏ và nhanh, ít test lớn và chậm. Đây là gợi ý về tỉ lệ,
+không phải luật. App chủ yếu ghép nhiều dịch vụ có thể cần nhiều integration test hơn unit test. Hãy
+kiểm một rủi ro ở tầng thấp nhất còn phát hiện được nó.</p>
+<p><strong>QA gate</strong> là điểm dừng: đủ bằng chứng mới đi tiếp.</p>
+<figure class="figure"><div class="canvas"><pre class="mermaid">
+flowchart TD
+    PR[&quot;1. Pull request&lt;br/&gt;unit, component, contract, quét code&quot;] --&gt; CI[&quot;2. CI sau merge&lt;br/&gt;integration, API, E2E chính&quot;]
+    CI --&gt; ST[&quot;3. Staging&lt;br/&gt;smoke, system, regression,&lt;br/&gt;performance và security theo rủi ro&quot;]
+    ST --&gt; UAT[&quot;4. UAT&lt;br/&gt;chủ nghiệp vụ ký&quot;]
+    UAT --&gt; REL[&quot;5. Release&lt;br/&gt;smoke sau deploy, giám sát&quot;]
+    ST --&gt;|fail| FIX[&quot;Sửa, retest, regression&quot;]
+    UAT --&gt;|không đạt AC| FIX
+    FIX --&gt; PR
+</pre></div><figcaption><strong>Hình 2.2.</strong> Sơ đồ cho mục “2.8. Sắp xếp test: kim tự tháp và các cổng chất lượng”.</figcaption></figure>
+<p>Không phải thay đổi nào cũng cần đủ mọi loại. Sửa lỗi chính tả không cần soak test; đổi cách tính tiền
+thì cần regression kỹ. Ghi rõ loại nào bỏ qua và vì sao.</p>
+<h2 id="2-9-playwright-nam-o-dau">2.9. Playwright nằm ở đâu?</h2>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Nhu cầu</th>
+<th>Playwright</th>
+<th>Ghi chú</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E2E, UI</td>
+<td>Rất hợp</td>
+<td>Trọng tâm Phần IV</td>
+</tr>
+<tr>
+<td>API</td>
+<td>Có hỗ trợ</td>
+<td><a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch20-api-testing.html">Chương 20</a></td>
+</tr>
+<tr>
+<td>Visual</td>
+<td>Có hỗ trợ</td>
+<td><a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch21-visual-testing.html">Chương 21</a></td>
+</tr>
+<tr>
+<td>Cross-browser, giả lập mobile</td>
+<td>Có hỗ trợ</td>
+<td><a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch24-cross-browser-mobile.html">Chương 24</a></td>
+</tr>
+<tr>
+<td>Component UI</td>
+<td>Có, qua gói <code>experimental-ct</code></td>
+<td><a href="https://phamtuanchip.github.io/playwright_book/part5-playwright-advanced/ch25-component-testing.html">Chương 25</a></td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>Một phần, kết hợp axe</td>
+<td>Vẫn cần thử tay</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>Không phải lựa chọn chính</td>
+<td><code>node:test</code>, Vitest, Jest, JUnit...</td>
+</tr>
+<tr>
+<td>Load, stress, soak</td>
+<td>Không phù hợp để tạo tải lớn</td>
+<td>k6, JMeter, Gatling...</td>
+</tr>
+<tr>
+<td>Quét bảo mật, pentest</td>
+<td>Không thay được</td>
+<td>Công cụ riêng và chuyên gia được cấp phép</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bạn có thể dùng Playwright kiểm vài quy tắc quyền, nhưng đó chưa phải pentest. Trước khi coi một bộ
+test là xong, dùng
+<a href="https://phamtuanchip.github.io/playwright_book/part7-appendix/appendix-a-best-practices.html">checklist ở Phụ lục A</a>.</p>
+<section class="sec sec-sau"><h2 id="goc-chuyen-sau-test-pass-nhung-co-bat-duoc-loi-khong">Góc chuyên sâu: test pass nhưng có bắt được lỗi không?</h2>
+<p>Độ phủ dòng code (coverage) cho biết dòng nào <strong>đã chạy</strong>, không cho biết kết quả của dòng đó <strong>đã được kiểm</strong>. Một test gọi hàm rồi không assert gì vẫn cho coverage 100%.</p>
+<p>Bài tập 2 dạy một kỹ thuật tốt hơn mà không gọi tên: bạn cố ý làm hỏng code rồi xem test có báo đỏ không. Làm việc này có hệ thống gọi là <strong>mutation testing</strong>. Mỗi thay đổi nhỏ là một &quot;đột biến&quot;; test để đột biến sống sót nghĩa là có lỗ hổng.</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th>Đột biến trong <code>cart.js</code></th>
+<th>Unit test</th>
+<th>Integration test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>calculateTotal</code> dùng <code>subtotal</code> thay cho <code>afterDiscount</code></td>
+<td>Vẫn pass</td>
+<td><strong>Báo lỗi</strong></td>
+</tr>
+<tr>
+<td><code>applyDiscount</code> cộng thay vì trừ</td>
+<td><strong>Báo lỗi</strong></td>
+<td><strong>Báo lỗi</strong></td>
+</tr>
+<tr>
+<td>Bỏ kiểm tra <code>discountPercent &gt; 100</code></td>
+<td><strong>Báo lỗi</strong></td>
+<td>Vẫn pass</td>
+</tr>
+</tbody>
+</table></div>
+<p>Không cột nào bắt được cả ba. Đó là lý do thật sự để có nhiều tầng test, chứ không phải vì hình kim tự tháp trông đẹp.</p>
+<p>Có công cụ tự động cho việc này (với JavaScript là Stryker), nhưng làm tay cũng đủ dùng: trước khi tin một test mới, hãy phá code một lần và nhìn nó đỏ.</p>
+</section><section class="sec sec-bai-tap"><h2 id="bai-tap">Bài tập</h2>
 <ol>
-<li>Chạy <code>node unit-test.js</code> và <code>node integration-test.js</code> trong <code>code/ch02-loai-kiem-thu/</code>, xác
-nhận cả hai đều pass.</li>
-<li>Làm theo hướng dẫn &quot;Vì sao có cả hai vẫn cần thiết?&quot; trong README của code mẫu — cố tình gây
-lỗi trong <code>cart.js</code> và quan sát unit test lẫn integration test phản ứng khác nhau ra sao.</li>
-<li>Với tính năng bạn đã chọn ở bài tập Chương 1, liệt kê: test nào nên là unit test, test nào nên
-là integration test, test nào bắt buộc phải là E2E (vì cần cả UI thật)?</li>
-<li>Ước tính: nếu team bạn có 300 test case, chạy tay mất trung bình 3 phút/case, một lần regression
-đầy đủ mất bao lâu? So sánh với thời gian một suite automation tương đương có thể chạy song song.</li>
+<li>Trong <a class="src" href="https://github.com/phamtuanchip/playwright_book/tree/main/code/ch02-loai-kiem-thu"><code>code/ch02-loai-kiem-thu/</code></a>, chạy <code>node unit-test.js</code> rồi <code>node integration-test.js</code>. Kết quả
+cần thấy: <code>5/5 passed</code> và <code>2/2 passed</code>.</li>
+<li>Trong <code>calculateTotal()</code> của <code>cart.js</code>, đổi <code>formatCurrencyVND(afterDiscount)</code> thành
+<code>formatCurrencyVND(subtotal)</code>. Chạy lại cả hai file. Vì sao unit test vẫn pass còn integration test
+báo lỗi? Hoàn tác khi xong.</li>
+<li>Gắn nhãn tầng, kỹ thuật và mục đích cho ba test sau: (a) gửi <code>POST /orders</code> thiếu địa chỉ tới API
+nối DB test; (b) kế toán đối soát 20 đơn trước release; (c) chạy lại bước gây lỗi sau khi dev sửa.</li>
+<li>Chọn chức năng ở bài tập <a class="xref" href="../part1-qa-fundamentals/ch01-sdlc.html">Chương 1</a>. Viết đủ sáu câu hỏi ở mục 2.1 cho một unit test, một E2E test và
+một UAT.</li>
+<li>Bạn được giao &quot;pentest trang đặt hàng&quot;, không có thông tin gì thêm. Liệt kê những điều phải có bằng
+văn bản trước khi bắt đầu.</li>
 </ol>
-<h2>Lỗi thường gặp</h2>
+<p><strong>Gợi ý bài 3:</strong> (a) integration, qua API, functional; (b) acceptance, thường làm tay, nghiệm thu nghiệp
+vụ; (c) confirmation, ở tầng nào tuỳ bước tái hiện.</p>
+</section><section class="sec sec-loi-giai"><details><summary><h2 id="loi-giai-tham-khao">Lời giải tham khảo</h2></summary>
+<p><strong>Bài 1.</strong> Dòng cuối của hai file lần lượt là <code>Unit test: 5/5 passed</code> và <code>Integration test: 2/2 passed</code>.</p>
+<p><strong>Bài 2.</strong> Unit test gọi riêng <code>calculateSubtotal</code>, <code>applyDiscount</code>, <code>formatCurrencyVND</code>; không hàm nào trong ba hàm đó bị sửa nên vẫn 5/5. Integration test gọi <code>calculateTotal</code>, nơi ba hàm được ghép lại: nó chờ <code>360.000 đ</code> nhưng nhận <code>400.000 đ</code>, nên còn 1/2. Test không giảm giá vẫn pass, vì khi giảm 0% thì hai biến bằng nhau. Đây cũng là bài học về dữ liệu test: chỉ có trường hợp 0% thì lỗi này lọt.</p>
+<p><strong>Bài 3.</strong> Xem gợi ý ngay dưới đề bài.</p>
+<p><strong>Bài 4.</strong> Ví dụ với giỏ hàng ở <a class="xref" href="../part1-qa-fundamentals/ch01-sdlc.html">Chương 1</a>. Hãy đối chiếu từng dòng với sáu câu hỏi ở mục 2.1:</p>
+<div class="table-wrap" tabindex="0"><table>
+<thead>
+<tr>
+<th></th>
+<th>Unit test</th>
+<th>E2E test</th>
+<th>UAT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Căn cứ</td>
+<td>Quy tắc tính tiền trong yêu cầu</td>
+<td>Tiêu chí nghiệm thu của luồng giỏ hàng</td>
+<td>Quy trình bán hàng thật</td>
+</tr>
+<tr>
+<td>Chuẩn bị</td>
+<td>Node.js, dữ liệu viết thẳng trong test</td>
+<td>App và DB test, hàng được seed</td>
+<td>Staging, dữ liệu đã ẩn thông tin riêng</td>
+</tr>
+<tr>
+<td>Cách làm</td>
+<td>Gọi hàm với giỏ rỗng, 1 món, nhiều món</td>
+<td>Playwright thêm món, đổi số lượng, thanh toán</td>
+<td>Nhân viên cửa hàng tự làm 5 đơn</td>
+</tr>
+<tr>
+<td>Đúng khi</td>
+<td>Giá trị trả về bằng số tính tay</td>
+<td>Tổng tiền đúng và đơn xuất hiện trong danh sách</td>
+<td>Tổng tiền khớp sổ, không cần hướng dẫn thêm</td>
+</tr>
+<tr>
+<td>Bằng chứng</td>
+<td>Log assert</td>
+<td>Report và trace</td>
+<td>Biên bản kèm mã đơn</td>
+</tr>
+<tr>
+<td>Đạt và ký nhận</td>
+<td>Tất cả pass; dev</td>
+<td>Không còn lỗi mức Cao; QA</td>
+<td>5/5 đơn đúng; chủ cửa hàng</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Bài 5.</strong> Trước khi chạm vào hệ thống, cần có bằng văn bản:</p>
 <ul>
-<li><strong>Viết toàn E2E test, không có unit/integration test</strong>: suite chạy rất chậm, khó xác định chính
-xác lỗi nằm ở đâu khi test fail (vì E2E test chạm vào rất nhiều thứ cùng lúc).</li>
-<li><strong>Nhầm lẫn &quot;test nhiều&quot; với &quot;test tốt&quot;</strong>: 100% coverage bằng unit test không đảm bảo hệ thống
-chạy đúng nếu không có integration/E2E test nào xác minh các phần ghép lại đúng.</li>
-<li><strong>Bỏ qua regression testing vì &quot;tính năng cũ chắc vẫn chạy tốt&quot;</strong>: đây là nguyên nhân phổ biến
-nhất của bug production — một thay đổi tưởng chừng không liên quan làm hỏng tính năng khác.</li>
+<li>Người có thẩm quyền cho phép, và họ thật sự sở hữu hệ thống đó.</li>
+<li>Phạm vi: tên miền, API, tài khoản nào được test, cái gì <strong>cấm</strong> đụng tới (ví dụ cổng thanh toán của bên thứ ba).</li>
+<li>Khung thời gian, môi trường, và kỹ thuật bị cấm (tấn công từ chối dịch vụ, lừa đảo nhân viên).</li>
+<li>Số liên hệ khẩn cấp và điều kiện phải dừng.</li>
+<li>Cách xử lý dữ liệu thật nếu lỡ nhìn thấy, cách gửi và xoá báo cáo.</li>
 </ul>
-<h2>Tóm tắt &amp; tiếp theo</h2>
+<p>Thiếu một trong các mục này thì chưa bắt đầu. Không có giấy phép, cùng một thao tác sẽ là xâm nhập trái phép.</p>
+</details></section><section class="sec sec-loi"><h2 id="loi-thuong-gap">Lỗi thường gặp</h2>
 <ul>
-<li>Manual và Automation testing bổ trợ cho nhau, không thay thế hoàn toàn nhau.</li>
-<li>Testing Pyramid khuyến nghị: nhiều unit test, vừa phải integration test, ít E2E test.</li>
-<li>Regression testing là lý do chính khiến automation testing trở nên cần thiết trong Agile/DevOps.</li>
+<li><strong>Gọi mọi test qua trình duyệt là E2E</strong>, dù API phía sau là giả. Hãy ghi rõ phần nào được mock.</li>
+<li><strong>Dùng E2E pass để bỏ UAT.</strong> Máy xác nhận luồng chạy, không xác nhận nghiệp vụ chấp nhận.</li>
+<li><strong>Chỉ retest lỗi vừa sửa.</strong> Bản sửa vẫn có thể làm hỏng chỗ khác, nên cần regression quanh phần bị
+ảnh hưởng.</li>
+<li><strong>Chỉ viết E2E test.</strong> Bộ test chậm và khó biết lỗi nằm ở đâu.</li>
+<li><strong>Coi coverage 100% là hết lỗi.</strong> Coverage cho biết code đã chạy, không cho biết kết quả đã đúng.</li>
+<li><strong>Báo &quot;đã test tải&quot; mà không có SLO, traffic profile và cấu hình môi trường.</strong> Số đo đó không kết luận
+được gì.</li>
+<li><strong>Gọi một lần quét tự động là pentest</strong>, hoặc thử trên hệ thống chưa được phép.</li>
+<li><strong>Bấm chạy lại tới khi pass.</strong> Test flaky cần tìm nguyên nhân và có người chịu trách nhiệm.</li>
 </ul>
-<p>Chương 3 sẽ đi vào các khái niệm nền tảng mà mọi QA cần thành thạo trước khi viết test đầu tiên:
-test case, test plan, và bug report.</p>
-
-</article>
-<div class="prev-next"><a class="prev" href="./ch01-sdlc.html">&larr; 1. SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm</a><a class="next" href="./ch03-test-case-plan-bug.html">3. Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết &rarr;</a></div>
-</main>
-<script>
-document.getElementById('navToggle').addEventListener('click', function () {
-  document.querySelector('.sidebar').classList.toggle('open');
-});
-
-if (window.hljs) { hljs.highlightAll(); }
-
-if (window.mermaid) {
-  mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
-  mermaid.run({ querySelector: '.mermaid' }).then(function () {
-    document.querySelectorAll('.mermaid-wrap').forEach(function (wrap) {
-      var svg = wrap.querySelector('svg');
-      if (!svg || !window.svgPanZoom) return;
-      // Give the SVG concrete pixel dimensions (not "100%") before handing it to
-      // svg-pan-zoom: percentage sizing lets the browser's own preserveAspectRatio
-      // scaling stack on top of svg-pan-zoom's transform, which throws its fit/center
-      // math off by the extra scale factor.
-      svg.style.maxWidth = 'none';
-      svg.setAttribute('width', wrap.clientWidth);
-      svg.setAttribute('height', wrap.clientHeight);
-      var pz = svgPanZoom(svg, {
-        zoomEnabled: true,
-        controlIconsEnabled: true,
-        fit: true,
-        center: true,
-        minZoom: 0.3,
-        maxZoom: 10
-      });
-    });
-  });
-}
-</script>
-</body>
-</html>
+</section><section class="sec sec-tom-tat"><h2 id="tom-tat-tiep-theo">Tóm tắt &amp; tiếp theo</h2>
+<ul>
+<li>Phân loại theo ba trục: tầng, kỹ thuật/bề mặt, mục đích. Một test có thể mang nhiều nhãn.</li>
+<li>Mỗi loại test cần căn cứ, chuẩn bị, cách làm, kết quả mong đợi, bằng chứng và người ký nhận.</li>
+<li>E2E không phải UAT; API không phải integration; retest không phải regression; scan không phải pentest.</li>
+<li>Automation giảm công lặp lại nhưng vẫn tốn bảo trì và có thể flaky.</li>
+<li>Playwright mạnh ở E2E, có hỗ trợ API, visual, component và đa trình duyệt; không phải công cụ cho mọi
+loại test.</li>
+</ul>
+<p><strong>Nguồn đọc thêm:</strong>
+<a href="https://www.istqb.org/certifications/certified-tester-foundation-level">ISTQB Foundation Level</a> và
+<a href="https://glossary.istqb.org/">ISTQB Glossary</a> (thuật ngữ, tầng và loại test);
+<a href="https://owasp.org/www-project-web-security-testing-guide/">OWASP WSTG</a> và
+<a href="https://csrc.nist.gov/pubs/sp/800/115/final">NIST SP 800-115</a> (kiểm thử bảo mật);
+<a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a> (accessibility);
+<a href="https://sre.google/sre-book/service-level-objectives/">Google SRE: SLO</a>;
+<a href="https://spec.openapis.org/oas/latest.html">OpenAPI</a>;
+Playwright: <a href="https://playwright.dev/docs/api-testing">API</a>,
+<a href="https://playwright.dev/docs/test-snapshots">visual</a>,
+<a href="https://playwright.dev/docs/test-components">component</a>,
+<a href="https://playwright.dev/docs/accessibility-testing">accessibility</a>.</p>
+<p><a class="xref" href="../part1-qa-fundamentals/ch03-test-case-plan-bug.html">Chương 3</a> đi vào ba tài liệu dùng để ghi lại những điều trên: test case, test plan và bug report.</p>
+</section></article><nav class="page-toc" aria-label="Trong chương này"><p>Trong chương này</p><ul><li class="l2"><a href="#muc-tieu-hoc">Mục tiêu học</a></li><li class="l2"><a href="#cau-chuyen-test-roi-nghia-la-gi">Câu chuyện: &quot;Test rồi&quot; nghĩa là gì?</a></li><li class="l2"><a href="#2-1-mot-tinh-huong-nhieu-loai-test">2.1. Một tình huống, nhiều loại test</a></li><li class="l2"><a href="#2-2-bang-tra-nhanh">2.2. Bảng tra nhanh</a></li><li class="l2"><a href="#2-3-theo-tang-tu-mot-ham-toi-nghiem-thu">2.3. Theo tầng: từ một hàm tới nghiệm thu</a></li><li class="l2"><a href="#2-4-theo-be-mat-va-ky-thuat">2.4. Theo bề mặt và kỹ thuật</a></li><li class="l2"><a href="#2-5-theo-muc-dich-chuc-nang-va-thay-doi">2.5. Theo mục đích: chức năng và thay đổi</a></li><li class="l2"><a href="#2-6-theo-muc-dich-chat-luong-phi-chuc-nang">2.6. Theo mục đích: chất lượng phi chức năng</a></li><li class="l2"><a href="#2-7-cung-chuc-nang-dat-hang-dau-vao-va-dau-ra-khac-nhau">2.7. Cùng chức năng đặt hàng, đầu vào và đầu ra khác nhau</a></li><li class="l2"><a href="#2-8-sap-xep-test-kim-tu-thap-va-cac-cong-chat-luong">2.8. Sắp xếp test: kim tự tháp và các cổng chất lượng</a></li><li class="l2"><a href="#2-9-playwright-nam-o-dau">2.9. Playwright nằm ở đâu?</a></li><li class="l2"><a href="#goc-chuyen-sau-test-pass-nhung-co-bat-duoc-loi-khong">Góc chuyên sâu: test pass nhưng có bắt được lỗi không?</a></li><li class="l2"><a href="#bai-tap">Bài tập</a></li><li class="l2"><a href="#loi-giai-tham-khao">Lời giải tham khảo</a></li><li class="l2"><a href="#loi-thuong-gap">Lỗi thường gặp</a></li><li class="l2"><a href="#tom-tat-tiep-theo">Tóm tắt &amp; tiếp theo</a></li></ul></nav></div><nav class="turn" aria-label="Chuyển chương"><a class="turn-prev" rel="prev" href="../part1-qa-fundamentals/ch01-sdlc.html"><span>Chương trước</span><strong>1. SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm</strong></a><a class="turn-next" rel="next" href="../part1-qa-fundamentals/ch03-test-case-plan-bug.html"><span>Đọc tiếp</span><strong>3. Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết</strong></a></nav></main></div>
+<dialog class="search" aria-label="Tìm trong sách"><form method="dialog"><input type="search" placeholder="Tìm trong sách, không cần gõ dấu" aria-label="Từ khóa" autocomplete="off"><button type="submit">Đóng</button></form><ol class="results"></ol></dialog></body></html>

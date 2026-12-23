@@ -10,6 +10,14 @@
 > Code mẫu: `code/ch05-automation-qa-la-gi/roi-calculator.js` — công cụ tính ROI (return on
 > investment) của việc tự động hoá một test case, dựa trên số lần dự kiến sẽ chạy lại nó.
 
+## Câu chuyện: 40 test tự động không ai cần
+
+Tháng đầu làm automation, Hà rất hăng. Cô tự động hoá mọi thứ, kể cả màn hình nhập dữ liệu mà một khách hàng dùng hai lần mỗi năm. Màn hình ấy lại đang được thiết kế lại.
+
+Mỗi thứ hai cô mất cả buổi sáng để sửa test đỏ. Trong khi đó, test đăng nhập, thứ chạy trong mọi lần build, vẫn đang được làm bằng tay.
+
+Chị Ngân không phê bình. Chị đưa cho Hà một bảng tính với bốn con số: thời gian test tay, thời gian viết, thời gian bảo trì, số lần chạy. Mười phút sau, Hà tự gạch đi 15 test. Chương này đưa cho bạn đúng bảng tính đó.
+
 ## 5.1. Automation QA là gì?
 
 **Automation QA** là hoạt động (và người thực hiện hoạt động đó) viết **code** để tự động thực thi
@@ -82,6 +90,24 @@ Automation đáng giá khi **Tổng chi phí automation < Tổng chi phí manual
 `thời_gian_viết_test` là chi phí cố định một lần, số lần chạy lại càng nhiều, automation càng có
 lợi (đường automation "phẳng" hơn nhiều so với đường manual tăng tuyến tính).
 
+## Góc chuyên sâu: tính điểm hoà vốn và những gì công thức bỏ qua
+
+Điểm hoà vốn là số lần chạy N nhỏ nhất mà automation bắt đầu rẻ hơn:
+
+```
+N = thời_gian_viết / (thời_gian_test_tay − thời_gian_máy_chạy − thời_gian_bảo_trì)
+```
+
+Case 1 của script: 120 / (3 − 0,1 − 0,5) = 50 lần. Chạy 200 lần mỗi năm thì khoảng ba tháng là lời.
+
+Mẫu số mới là chỗ đáng nhìn. Nếu bảo trì mất 3 phút mỗi lần chạy, mẫu số thành âm và **không bao giờ** hoà vốn, dù chạy triệu lần. Khi đó `breakEvenRun` trong script trả về một số âm vô nghĩa; gặp số âm hãy đọc là "không bao giờ". Vì vậy giảm chi phí bảo trì (locator tốt, POM, dữ liệu độc lập) quan trọng hơn viết test cho nhanh.
+
+Công thức cũng bỏ qua ba thứ khó quy ra phút:
+
+- **Tốc độ phản hồi.** Biết hỏng sau 5 phút khác hẳn biết hỏng sau 2 ngày, dù tổng công như nhau.
+- **Giá của lỗi lọt lưới.** Luồng thanh toán chạy ít vẫn đáng tự động hoá, vì hỏng một lần là rất đắt.
+- **Giá của báo động giả.** Test flaky làm mọi người quen bỏ qua màu đỏ, và lần đỏ thật cũng bị bỏ qua theo.
+
 ## Bài tập
 
 1. Chạy `node roi-calculator.js`, thử đổi `numberOfRuns` trong case 2 (luồng hiếm gặp) tăng dần —
@@ -90,6 +116,27 @@ lợi (đường automation "phẳng" hơn nhiều so với đường manual tă
    test case nào bạn sẽ tự động hoá trước tiên, test case nào để lại test tay (nếu có)?
 3. Viết một case ROI cho một tính năng bạn từng làm, dùng `roi-calculator.js` làm mẫu, tự ước
    lượng các tham số và kết luận có nên tự động hoá không.
+
+## Lời giải tham khảo
+
+**Bài 1.** Với case 2: 4 giờ viết là 240 phút, mỗi lần chạy tiết kiệm 5 − 0,2 − 1 = 3,8 phút. 240 / 3,8 ≈ 63,2, nên từ lần thứ **64** automation mới rẻ hơn. Ở mức 2 lần mỗi năm, phải mất 32 năm. Kiểm lại bằng script: `numberOfRuns: 63` ra "CHƯA nên", `64` ra "NÊN".
+
+**Bài 2.** Cả 10 case đều có kết quả rõ ràng nên đều tự động hoá được; vấn đề là thứ tự.
+
+1. TC-01, TC-02 trước: đường đi chính, hỏng là không ai dùng được gì.
+2. TC-04, TC-05, TC-06: rẻ, ổn định, chạy nhanh.
+3. TC-03, TC-10: liên quan bảo mật và điều hướng, dễ hỏng âm thầm.
+4. TC-07 sau cùng: cần chuẩn bị trạng thái (Chương 22 sẽ làm).
+
+Phần vẫn để người xem: thông báo có dễ hiểu không, icon hiện mật khẩu có dễ nhận ra không.
+
+**Bài 3.** Ví dụ cho luồng xuất báo cáo tháng: test tay 12 phút, viết 6 giờ, máy chạy 0,5 phút, bảo trì 1,5 phút, chạy mỗi tuần.
+
+```
+N = 360 / (12 − 0,5 − 1,5) = 36 lần, tức khoảng 9 tháng
+```
+
+Kết luận: đáng làm nếu tính năng còn sống trên một năm. Nếu chuyển sang chạy mỗi ngày làm việc, chưa tới hai tháng là hoà vốn. Phần cần ghi rõ là các con số ước lượng ở đâu ra, để người khác cãi lại được.
 
 ## Lỗi thường gặp
 

@@ -53,6 +53,12 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       testMatch: /ch24-cross-browser-mobile\.spec\.ts/,
     },
+    // Lời giải bài tập in trong sách. Chạy riêng: npx playwright test --project=solutions
+    {
+      name: "solutions",
+      testDir: "./solutions",
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
 
   webServer: {

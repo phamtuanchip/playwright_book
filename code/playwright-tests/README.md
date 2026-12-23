@@ -51,6 +51,10 @@ npm run typecheck     # kiểm tra type TypeScript toàn project, không build g
 | `fixtures.ts` (fixture `workerAccount`, `isolatedLoggedInPage`) + `tests/ch26-custom-fixtures-nang-cao.spec.ts` + `tools/simple-reporter.js` | 26 — fixture worker-scoped + custom reporter |
 | `utils/resilient-locate.ts` + `tests/ch29-self-healing.spec.ts` | 29 — self-healing locator (thử nhiều chiến lược theo thứ tự) |
 | `pages/ForgotPasswordPage.ts` + `tests/ch30-case-study.spec.ts` | 30 — case study: tự động hoá đầy đủ tính năng "Quên mật khẩu" mới thêm vào demo-app |
+| `solutions/*.spec.ts` | Lời giải bài tập Chương 12–16, 20, 23, 24, 29 (project `solutions`, 19 test) |
+
+`npm test` chạy tổng cộng 82 test: 63 test của các chương và 19 test lời giải. Chỉ chạy lời giải:
+`npx playwright test --project=solutions`.
 
 ## Vì sao một project chung, không phải mỗi chương một project riêng?
 

@@ -9,6 +9,14 @@
 > Code mẫu: `code/demo-app/` — web app đăng nhập nhỏ (Express), là đối tượng test cho toàn bộ Phần
 > IV–VI. Đọc `README.md` trong đó để biết đầy đủ route hiện có.
 
+## Câu chuyện: hai phần tử cùng tên "Mật khẩu"
+
+Phúc dựng demo app xong trong một buổi chiều. Để chu đáo, cậu gắn cho nút con mắt nhãn "Hiện mật khẩu". Hà viết test đầu tiên: tìm ô có nhãn "Mật khẩu" rồi điền vào.
+
+Playwright từ chối, vì tìm thấy **hai** phần tử khớp: ô nhập và cái nút. Phản xạ đầu tiên của Hà là thêm `.first()` cho qua. Phúc nhìn màn hình rồi nói: "Khoan, thế người dùng trình đọc màn hình cũng nghe hai thứ gần giống nhau à?"
+
+Họ sửa nhãn thay vì sửa test. Bạn sẽ gặp lại lỗi này ở mục 9.5 và tự tái hiện nó trong bài tập 2.
+
 ## 9.1. Vì sao cần một demo app riêng?
 
 Từ Chương 10 trở đi, sách sẽ dạy Playwright bằng ví dụ thật, chạy được — nhưng test nhằm vào một
@@ -118,6 +126,17 @@ xác giá trị của automation test: viết một test đơn giản đã lộ 
 (accessibility)/thiết kế locator mà việc test tay rất dễ bỏ sót. Chương 11 sẽ quay lại chủ đề chọn
 locator ổn định một cách bài bản hơn.
 
+## Góc chuyên sâu: `/healthz` và ý nghĩa của "sẵn sàng"
+
+`webServer` không chờ bằng cách đếm giây. Nó gọi `url` lặp đi lặp lại cho tới khi nhận câu trả lời hợp lệ (mã 2xx, 3xx hoặc vài mã 4xx như 401, 403) hay hết giờ. Vì vậy chọn URL nào cũng là một quyết định.
+
+- Trỏ vào `/`: demo app sẽ chuyển hướng sang `/login`, vẫn dùng được, nhưng phụ thuộc vào logic đăng nhập.
+- Trỏ vào `/healthz`: trả `ok` ngay khi server nhận được request, không dính tới nghiệp vụ.
+
+Với app có database, `/healthz` nên kiểm cả kết nối. Nếu không, test bắt đầu chạy khi server đã nghe cổng nhưng chưa phục vụ được, và mấy test đầu tiên đỏ một cách khó hiểu.
+
+`reuseExistingServer` có một cái bẫy: nó dùng **bất cứ thứ gì** đang nghe ở địa chỉ đó. Nếu cổng 3000 đang chạy bản cũ hay một dự án khác, test sẽ kiểm nhầm app mà không báo gì. Khi sửa code server rồi mà test vẫn như cũ, hãy nghĩ tới khả năng này trước tiên.
+
 ## Bài tập
 
 1. Chạy `cd code/playwright-tests && npm test` — xác nhận 4 test (Chương 8 + 9) đều pass.
@@ -128,6 +147,31 @@ locator ổn định một cách bài bản hơn.
 4. Xoá cờ `reuseExistingServer: !process.env.CI` (để nó luôn là `false`), chạy `npm test` hai lần
    liên tiếp — quan sát Playwright có báo lỗi "port đã được dùng" không, và giải thích tại sao cờ
    này tồn tại.
+
+## Lời giải tham khảo
+
+**Bài 1.** Repo hiện chứa test của cả sách. Để chạy đúng phần đã học: `npm test -- ch08 ch09`, thấy 4 test pass.
+
+**Bài 2.** `getByLabel("Mật khẩu")` khớp theo chuỗi con, không phân biệt hoa thường, nên khớp cả "Hiện mật khẩu". Test dừng với lỗi `strict mode violation: getByLabel('Mật khẩu') resolved to 2 elements`. Có hai cách chữa: đổi nhãn nút (cách của sách, tốt cho cả người dùng), hoặc `getByLabel("Mật khẩu", { exact: true })` khi không được sửa app.
+
+**Bài 3.**
+
+| Route | Test case |
+|---|---|
+| `GET /login` | Tiền điều kiện của hầu hết các case |
+| `POST /api/login` | TC-01, 02, 03, 07, 09 |
+| `GET /orders` (qua `requireAuth`) | TC-10 |
+| `GET /dashboard` | Kết quả của TC-01, TC-09 |
+| `GET /logout` | Chưa có case nào trong danh sách |
+| `POST /api/test/reset` | Không có case, chỉ phục vụ test |
+
+TC-04, 05, 06, 08 không thấy ở server vì xử lý trong `public/login.js`. Tìm ra route chưa có test case, như `/logout`, chính là giá trị của việc đối chiếu. File giờ dài hơn 90 dòng vì các chương sau thêm route.
+
+**Bài 4.**
+
+> **Đính chính.** Hai lần chạy **liên tiếp** thường không đụng cổng, vì Playwright tắt server sau mỗi lần chạy.
+
+Muốn thấy lỗi, hãy để `npm start` chạy sẵn trong `code/demo-app/` ở terminal khác rồi mới chạy `npm test`. Playwright báo `http://localhost:3000/healthz is already used`. Đó là lý do cờ này tồn tại: trên máy cá nhân, dùng lại server đang mở cho nhanh; trên CI, luôn khởi động mới để chắc chắn đang test đúng code vừa build.
 
 ## Lỗi thường gặp
 

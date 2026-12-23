@@ -10,6 +10,14 @@
 > Code mẫu: `code/playwright-mcp-demo/` — đã kiểm chứng thật: đăng nhập thành công vào demo-app
 > chỉ bằng cách gọi tool MCP, không có dòng Playwright API nào được gọi trực tiếp.
 
+## Câu chuyện: "Em thử đăng nhập giúp chị"
+
+Chị Mai gõ vào ô chat: "Vào trang thử nghiệm, đăng nhập bằng tài khoản demo rồi cho chị biết thấy gì." Không ai viết test cả. Trợ lý mở trình duyệt, tìm ô Email, điền, bấm nút, rồi trả lời: "Đã vào Dashboard, trang chào demo@example.com."
+
+Hà vừa thích vừa lo. Thích vì chị Mai tự kiểm được mà không cần hỏi cô. Lo vì ngày mai trợ lý có thể đi một đường khác và không ai biết.
+
+"Vậy cái này thay test của em à?" "Không," chị Ngân nói. "Nó là người đi khảo sát. Test của em là hàng rào." Chương này cho bạn tự tay làm người đi khảo sát.
+
 ## 28.1. Playwright MCP server là gì?
 
 **`@playwright/mcp`** (do Microsoft phát triển, cùng đội ngũ Playwright) là một MCP server (nhắc
@@ -97,6 +105,19 @@ trước cấu trúc trang, cần tự khám phá qua snapshot trước.
 vụ mục đích khác: để AI agent **tự thực hiện tác vụ chưa biết trước**, hoặc **hỗ trợ sinh test
 case** (Chương 29), không phải để chạy regression suite ổn định hàng ngày.
 
+## Góc chuyên sâu: cho agent mượn trình duyệt một cách an toàn
+
+Agent điều khiển trình duyệt làm được mọi thứ người dùng đang đăng nhập làm được. Trang web nó đọc lại là nội dung do người khác viết, có thể chứa câu lệnh nhắm vào chính agent. Kết hợp hai điều đó, bạn cần vài hàng rào:
+
+- **Hồ sơ trình duyệt riêng.** Dùng `--isolated` để mỗi phiên bắt đầu trống và không lưu lại gì. Đừng cho agent dùng hồ sơ Chrome hằng ngày của bạn.
+- **Tài khoản test, môi trường test.** Quyền của agent chính là quyền của tài khoản bạn đưa.
+- **Giới hạn nơi được tới.** Server có tuỳ chọn danh sách nguồn cho phép. Coi đó là lớp giảm nhầm lẫn, không phải bức tường bảo mật; tài liệu của dự án cũng nói vậy.
+- **Người duyệt thao tác không hoàn tác được:** xoá, gửi, thanh toán.
+
+**Chờ thế nào cho đúng?** Sau `browser_click`, trang có thể chưa kịp đổi. Chụp snapshot ngay lập tức có khi thấy trạng thái cũ. Hãy gọi `browser_wait_for` với đoạn chữ bạn mong đợi, như lời giải bên dưới. Đây vẫn là nguyên tắc của Chương 14: chờ một điều kiện, không chờ đồng hồ.
+
+**Chi phí.** Mỗi snapshot là văn bản gửi vào mô hình, trang lớn có thể tới hàng nghìn token. Vì vậy MCP hợp với việc khám phá và viết nháp; chạy lặp lại mỗi commit thì test Playwright thường vừa nhanh, vừa rẻ, vừa cho kết quả giống nhau mọi lần.
+
 ## Bài tập
 
 1. Chạy `npm run list-tools` trong `code/playwright-mcp-demo/`, đọc mô tả của `browser_fill_form`
@@ -106,6 +127,26 @@ case** (Chương 29), không phải để chạy regression suite ổn định h
    thông báo lỗi "Email hoặc mật khẩu không đúng" (TC-02, Chương 1).
 4. Thử gọi `browser_navigate` tới `http://localhost:3000/orders` (chưa đăng nhập) — dùng
    `browser_snapshot` xác nhận agent "nhìn thấy" đúng việc đã bị chuyển về `/login` (TC-10).
+
+## Lời giải tham khảo
+
+**Bài 1.** `browser_fill_form` nhận một **danh sách** ô và điền trong một lần gọi. `browser_type` điền một ô mỗi lần. Với form năm ô, đó là một lượt qua lại với mô hình thay vì năm, nhanh và ít tốn token hơn. `browser_type` vẫn hữu ích khi cần gõ chậm từng phím hoặc nhấn Enter sau khi gõ.
+
+**Bài 2.** Kết thúc bằng dòng "✓ Đăng nhập THÀNH CÔNG qua MCP". Nếu lỗi kết nối, kiểm tra demo app đã chạy ở cổng 3000 chưa.
+
+**Bài 3 và 4.** Viết thành file riêng để `demo.js` giữ nguyên. Mở demo app ở một terminal, rồi chạy `node solution-ch28.js`:
+
+{{code:code/playwright-mcp-demo/solution-ch28.js}}
+
+Output thật:
+
+```
+✓ vào /orders bị đưa về /login kèm redirect
+✓ snapshot thấy form Đăng nhập
+✓ thông báo lỗi trong snapshot: - alert [ref=e16]: Email hoặc mật khẩu không đúng
+```
+
+Chú ý chữ `alert` ở dòng cuối: snapshot cho biết cả vai trò của phần tử. Nhờ `role="alert"` trong demo app, agent, trình đọc màn hình và `getByRole` cùng nhìn thấy một thứ.
 
 ## Lỗi thường gặp
 

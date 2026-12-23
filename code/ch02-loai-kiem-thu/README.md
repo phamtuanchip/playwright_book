@@ -20,13 +20,12 @@ node integration-test.js
 
 ## Vì sao có cả hai vẫn cần thiết?
 
-Thử tự tay gây lỗi để thấy rõ khác biệt: mở `cart.js`, đổi dòng `return subtotal - (subtotal *
-discountPercent) / 100;` thành `return (subtotal - (subtotal * discountPercent) / 100).toString();`
-(biến kết quả `applyDiscount` từ number thành string).
+Thử tự tay gây lỗi ở chỗ ghép: trong hàm `calculateTotal()` của `cart.js`, đổi
+`formatCurrencyVND(afterDiscount)` thành `formatCurrencyVND(subtotal)` (quên dùng giá đã giảm).
 
-- `node unit-test.js` — `testApplyDiscount` vẫn **pass**, vì `assert.strictEqual(result,
-  180000)`... thực ra sẽ **fail** vì so sánh string với number. Thử tiếp: nếu bạn sửa cả assertion
-  đó để so sánh string, unit test sẽ pass giả — nhưng `calculateTotal` (integration) sẽ lộ lỗi vì
-  `formatCurrencyVND` gọi `Math.round(amount)` trên một string, cho kết quả `NaN`.
-- Đây chính là lý do Chương 2 nhấn mạnh: unit test nhanh và cô lập nhưng **không đảm bảo các phần
-  ăn khớp với nhau** — cần integration test để bắt lỗi đó.
+- `node unit-test.js` vẫn báo `5/5 passed`: từng hàm riêng lẻ không đổi.
+- `node integration-test.js` báo `1/2 passed`: test có giảm giá nhận `400.000 đ` thay vì
+  `360.000 đ`. Test không giảm giá vẫn pass vì hai giá trị bằng nhau.
+
+Unit test nhanh và dễ chỉ ra lỗi, nhưng **không đảm bảo các phần được ghép đúng**. Nhớ hoàn tác
+`cart.js` khi thử xong.

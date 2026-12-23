@@ -9,6 +9,14 @@
 > Code mẫu: `code/playwright-tests/pages/LoginPage.ts`, `pages/ProfilePage.ts` +
 > `tests/ch15-page-object-model.spec.ts` — viết lại một phần test Chương 11 bằng POM.
 
+## Câu chuyện: một nhãn, mười một lần sửa
+
+Chị Mai muốn đổi nhãn "Mật khẩu" thành "Mật khẩu đăng nhập" cho rõ. Phúc sửa một chữ trong hai phút. Hà mất cả buổi chiều sửa test, vì chữ đó nằm rải trong mười một chỗ.
+
+Hôm sau cô gom mọi thứ liên quan tới trang đăng nhập vào một class. Tuần kế tiếp chị Mai đổi ý lần nữa. Lần này Hà sửa đúng một file.
+
+"Thế tại sao không làm từ đầu?" Phúc hỏi. Hà nghĩ một lúc: "Vì lúc đó em mới có hai test, chưa biết cái gì sẽ lặp." Đó cũng là câu trả lời của mục 15.5 về lúc nào nên dùng Page Object.
+
 ## 15.1. Vấn đề: locator lặp lại khắp nơi
 
 Mở lại `ch11-login-test-cases.spec.ts` — dòng `page.getByLabel("Email").fill(...)` xuất hiện trong
@@ -116,6 +124,23 @@ POM có chi phí: thêm một lớp trừu tượng, thêm file phải bảo tr�
 - Ứng dụng đang test có khả năng **thay đổi UI thường xuyên** — POM giới hạn phạm vi phải sửa khi
   UI đổi.
 
+## Góc chuyên sâu: assertion nên nằm ở đâu?
+
+Đây là chỗ các team hay tranh luận nhất về Page Object. Sách theo một quy tắc đơn giản:
+
+- **Page Object** trả lời "làm thế nào": tìm ô ở đâu, bấm gì.
+- **Test** trả lời "đúng là gì": kết quả mong đợi.
+
+Vì vậy `LoginPage` có getter `serverError`, còn câu `toHaveText("Email hoặc mật khẩu không đúng")` ở trong test. Đọc test là biết ngay yêu cầu, không phải mở thêm file. Ngoại lệ hợp lý là kiểm tra "trang đã sẵn sàng" ngay trong `goto()`.
+
+Ba dấu hiệu một Page Object đang đi sai hướng:
+
+1. **Có `if` bên trong.** `login()` tự kiểm tra "nếu đã đăng nhập thì bỏ qua" sẽ giấu mất lỗi. Test phải biết chắc mình đang ở trạng thái nào.
+2. **Hàm bọc một dòng**, kiểu `clickLoginButton()`. Nó không thêm ý nghĩa gì; hãy đặt tên theo việc người dùng làm, như `login()`.
+3. **Class nghìn dòng.** Tách theo thành phần chứ không theo trang: thanh điều hướng xuất hiện ở ba trang thì là một class `NavBar` riêng.
+
+Kế thừa (`class ProfilePage extends BasePage`) thường không cần thiết. Ghép thành phần (`profilePage.nav.logout()`) dễ hiểu và dễ đổi hơn.
+
 ## Bài tập
 
 1. Chạy `npm test`, xác nhận toàn bộ 28 test pass.
@@ -127,6 +152,18 @@ POM có chi phí: thêm một lớp trừu tượng, thêm file phải bảo tr�
    `npm test` — đếm xem có bao nhiêu chỗ trong `pages/LoginPage.ts` cần sửa, so với số chỗ sẽ phải
    sửa nếu **không** dùng POM (đếm trong `ch11-login-test-cases.spec.ts`). Đổi lại label như cũ sau
    khi thử xong.
+
+## Lời giải tham khảo
+
+**Bài 1.** `npm test -- ch08 ch09 ch11 ch12 ch13 ch14 ch15` cho 28 test pass.
+
+**Bài 2 và 3.** File chạy được trong repo:
+
+{{code:code/playwright-tests/solutions/ch15-pom.spec.ts}}
+
+**Bài 4.** Chỉ có `views.js` đổi thì `getByLabel("Mật khẩu")` vẫn khớp với "Mật khẩu đăng nhập", vì mặc định Playwright so khớp **một phần**. Test vẫn xanh! Muốn thấy khác biệt như đề bài mô tả, hãy đổi hẳn sang chữ khác, ví dụ "Mã bí mật".
+
+Khi đó trong `LoginPage.ts` cần sửa ba chỗ: `login()`, `loginWithEnter()` và getter `passwordInput`. Gọn hơn nữa là để hai hàm đầu dùng lại `this.passwordInput`, lúc đó chỉ còn **một** chỗ. Trong `ch11-login-test-cases.spec.ts`, mỗi test đều phải sửa, và số chỗ tăng theo số test. Đó mới là khác biệt chính: một bên cố định, một bên tăng mãi.
 
 ## Lỗi thường gặp
 

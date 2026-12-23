@@ -10,6 +10,14 @@
 Chương này thuần cài đặt công cụ, không có code mẫu riêng — nhưng kết quả cài đặt ở đây là điều
 kiện bắt buộc để Chương 8 (khởi tạo project Playwright) chạy được.
 
+## Câu chuyện: "Trên máy em chạy mà"
+
+Ngày đầu ở team mới, Phúc gửi Hà một lệnh: `npm install`. Máy Hà báo lỗi đỏ cả màn hình. Phúc chạy lại trên máy mình, mọi thứ ổn. Hai người ngồi so từng thứ một và sau 40 phút tìm ra: máy Hà còn bản Node.js cài từ ba năm trước.
+
+Từ hôm đó README của team có thêm hai dòng: phiên bản Node cần dùng, và lệnh kiểm tra phiên bản. Người vào sau Hà mất năm phút.
+
+Cài đặt là phần ít thú vị nhất của sách, nhưng làm đúng một lần sẽ đỡ cho bạn cả chục buổi chiều.
+
 ## 7.1. Cài đặt Node.js
 
 Playwright Test (framework chính sách này dùng) chạy trên Node.js. Cài bản **LTS** (Long Term
@@ -113,6 +121,23 @@ insert_final_newline = true
 
 Hai file này sẽ được đặt sẵn trong project Playwright khởi tạo ở Chương 8.
 
+## Góc chuyên sâu: lockfile, `npm ci` và dấu mũ
+
+Trong `package.json`, `"^1.63.0"` không có nghĩa là "bản 1.63.0". Dấu mũ cho phép mọi bản mới hơn trong cùng số chính: 1.64.0 hay 1.99.0 đều được.
+
+Vậy làm sao hai máy cài giống nhau? Nhờ `package-lock.json`, ghi lại phiên bản chính xác của từng package, kể cả package con.
+
+| | `npm install` | `npm ci` |
+|---|---|---|
+| Đọc phiên bản từ | Cả hai file | Chỉ `package-lock.json` |
+| Hai file lệch nhau | Âm thầm sửa lockfile | **Báo lỗi và dừng** |
+| Thư mục `node_modules` cũ | Giữ lại, cập nhật | Xoá, cài lại từ đầu |
+| Dùng khi | Thêm hoặc nâng package | CI, hoặc vừa clone repo |
+
+Hai hệ quả thực tế. Một: luôn commit lockfile. Hai: Playwright gắn chặt với bản trình duyệt đi kèm, nên sau khi nâng `@playwright/test` phải chạy lại `npx playwright install`. Quên bước này sẽ gặp lỗi `Executable doesn't exist`.
+
+Khi làm nhiều dự án cần nhiều bản Node, dùng trình quản lý phiên bản (nvm, fnm hoặc Volta) thay vì gỡ ra cài lại.
+
 ## Bài tập
 
 1. Cài Node.js bản LTS theo hướng dẫn phù hợp với hệ điều hành của bạn, xác minh bằng `node -v`
@@ -123,6 +148,34 @@ Hai file này sẽ được đặt sẵn trong project Playwright khởi tạo �
 4. Cài `prettier` vào project vừa tạo (`npm install -D prettier`), tạo file `.prettierrc` như mục
    7.4, tạo một file `test.js` cố tình format lộn xộn, chạy `npx prettier --write test.js` và quan
    sát kết quả.
+
+## Lời giải tham khảo
+
+**Bài 1.** Hai lệnh đều in ra số phiên bản, ví dụ `v24.x.x` và `11.x.x`. Số của bạn có thể khác; điều cần kiểm là số chính của Node nằm trong nhóm LTS. Nếu báo không tìm thấy lệnh, đóng mở lại terminal trước khi cài lại.
+
+**Bài 2.** Mở mục Extensions, gõ `@installed` để xem danh sách. Riêng extension Playwright, dấu hiệu chạy đúng là có biểu tượng ống nghiệm ở thanh bên trái.
+
+**Bài 3.**
+
+- `name`: tên package, viết thường, không dấu cách. Mặc định lấy theo tên thư mục.
+- `version`: phiên bản của chính project này, không phải của Node.
+- `main`: file được nạp khi người khác `require` package. Project chỉ chứa test không cần tới.
+- `scripts`: tên tắt cho lệnh. `npm test` chạy lệnh ở `scripts.test`; tên tự đặt thì phải gõ `npm run <tên>`.
+
+**Bài 4.** Trước và sau khi chạy (với cấu hình mặc định của Prettier):
+
+```js
+// trước
+const a={x:1,y:2};function f( n ){return n*2}
+
+// sau
+const a = { x: 1, y: 2 };
+function f(n) {
+  return n * 2;
+}
+```
+
+Prettier chỉ đổi cách trình bày, không đổi hành vi. Nó không bắt lỗi logic; việc đó thuộc về linter và test.
 
 ## Lỗi thường gặp
 

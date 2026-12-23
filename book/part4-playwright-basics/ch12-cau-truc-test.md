@@ -10,6 +10,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch12-cau-truc-test.spec.ts` — 3 test cho khu vực sau đăng
 > nhập (Dashboard, Đơn hàng, Đăng xuất), tổ chức bằng `describe` + đủ 4 loại hook.
 
+## Câu chuyện: sáu dòng chép đi chép lại
+
+File test của Hà dài 180 dòng, trong đó sáu dòng đăng nhập xuất hiện mười lần. Khi Phúc đổi nhãn "Mật khẩu", Hà sửa chín chỗ và sót chỗ thứ mười.
+
+Cô chuyển cả sáu dòng vào `beforeAll` cho gọn, chạy một lần cho mọi test. Test đầu xanh, các test sau đỏ hết: trang trống trơn, chưa đăng nhập.
+
+"Mỗi test có một cửa sổ ẩn danh riêng," chị Ngân giải thích. "Em đăng nhập ở cửa sổ này thì cửa sổ kia không biết." Từ đó Hà thôi hỏi "đặt ở đâu cho ngắn", mà hỏi "đoạn này cần chạy **khi nào**". Chương này trả lời câu hỏi ấy cho bốn loại hook.
+
 ## 12.1. `test.describe` — nhóm các test liên quan
 
 ```ts
@@ -86,6 +94,24 @@ test("điều hướng sang trang Đơn hàng", async ({ page }) => {
 (Chương 17-18), mỗi bước hiện ra như một dòng riêng, có tên rõ ràng, giúp xác định **chính xác
 bước nào fail** trong một test dài, thay vì phải đọc lại toàn bộ code test để đoán.
 
+## Góc chuyên sâu: thứ tự hook và điều xảy ra khi test đỏ
+
+Với hook ở cả cấp file lẫn trong `describe`, thứ tự luôn là từ ngoài vào trong, rồi từ trong ra ngoài:
+
+```
+beforeAll (file) → beforeAll (describe)
+  beforeEach (file) → beforeEach (describe) → TEST → afterEach (describe) → afterEach (file)
+afterAll (describe) → afterAll (file)
+```
+
+Ba điều ít được nói tới:
+
+**`beforeAll` không hẳn chỉ chạy một lần.** Nó chạy một lần **cho mỗi worker**. Khi một test đỏ, Playwright bỏ worker đó và mở worker mới cho các test còn lại, nên `beforeAll` chạy lại. Với `fullyParallel: true`, các test trong cùng nhóm có thể nằm ở nhiều worker. Vì vậy `beforeAll` phải chạy lại được mà không hỏng gì.
+
+**`afterEach` vẫn chạy khi test đỏ**, kể cả khi hết giờ. Đó là chỗ an toàn để dọn dữ liệu. Tuy vậy, dọn ở `beforeEach` chắc chắn hơn: nếu máy tắt giữa chừng, lần chạy sau vẫn bắt đầu sạch. Demo app của sách reset ở `beforeEach` vì lý do này.
+
+**`describe.serial` là lựa chọn cuối cùng.** Nó buộc các test chạy nối tiếp và bỏ qua phần còn lại khi một test đỏ. Nếu bạn cần nó, thường đó là một test dài bị cắt ra; hãy gộp lại và dùng `test.step`.
+
 ## Bài tập
 
 1. Chạy `npm test` trong `code/playwright-tests/`, xác nhận cả 17 test (Chương 8, 9, 11, 12) pass,
@@ -97,6 +123,37 @@ bước nào fail** trong một test dài, thay vì phải đọc lại toàn b�
    Đăng xuất" và bước "xác nhận URL" như ví dụ ở mục 12.4.
 4. Viết một `describe` mới, gom 3 test TC-04/05/06 (validation) từ `ch11-login-test-cases.spec.ts`
    vào, dùng `beforeEach` chung để `page.goto("/login")` (vốn đang lặp lại ở từng test đó).
+
+## Lời giải tham khảo
+
+**Bài 1.** `npm test -- ch08 ch09 ch11 ch12` cho 17 test pass. Mỗi dòng "Bắt đầu nhóm test" và "Kết thúc nhóm test" xuất hiện một lần.
+
+**Bài 2.** Chỉ đổi tên hook thì Playwright báo lỗi ngay, vì `page` là fixture theo từng test và không dùng được trong `beforeAll`:
+
+```
+Error: "context" and "page" fixtures are not supported in "beforeAll" since they are created on a per-test basis.
+```
+
+Nếu tự tạo page bằng `browser.newPage()` trong `beforeAll` thì đăng nhập được, nhưng `page` của từng test vẫn thuộc context khác, không có cookie, nên test đỏ. Muốn dùng lại phiên đăng nhập, hãy lưu storage state (Chương 22).
+
+**Bài 3.** Tách thành hai bước có tên:
+
+```ts
+test("đăng xuất quay lại trang đăng nhập", async ({ page }) => {
+  await test.step("Click Đăng xuất", async () => {
+    await page.getByRole("link", { name: "Đăng xuất" }).click();
+  });
+  await test.step("Xác nhận đã về trang đăng nhập", async () => {
+    await expect(page).toHaveURL("/login");
+  });
+});
+```
+
+**Bài 4.** File chạy được trong repo:
+
+{{code:code/playwright-tests/solutions/ch12-describe-validation.spec.ts}}
+
+Cả ba test dừng ở phía trình duyệt, không gửi request nào tới server, nên không cần reset dữ liệu.
 
 ## Lỗi thường gặp
 

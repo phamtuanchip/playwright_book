@@ -11,6 +11,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch23-song-song-sharding.spec.ts` — đã kiểm chứng thật:
 > chạy `--workers=4` liên tiếp 4 lần, luôn "4 passed", không một lần flaky.
 
+## Câu chuyện: bật song song, tắt niềm tin
+
+Bộ test mất 18 phút. Hà đổi `workers: 1` thành `workers: 4` và chờ phép màu. Năm phút sau có kết quả: nhanh gấp bốn, đỏ mười hai test.
+
+Chạy lại: đỏ chín test, và là chín test khác. Team bắt đầu có thói quen bấm chạy lại cho tới khi xanh. Hai tuần sau, một lỗi thật lọt lên production vì ai cũng nghĩ "chắc lại flaky".
+
+Chị Ngân yêu cầu quay về một worker. "Chậm mà tin được còn hơn nhanh mà không ai tin." Rồi họ sửa đúng chỗ: cho mỗi worker một tài khoản riêng. Lần bật thứ hai, không còn test nào đỏ ngẫu nhiên.
+
 ## 23.1. Workers vs Sharding — hai khái niệm khác nhau
 
 ```mermaid
@@ -116,6 +124,26 @@ lệ có chủ đích cho nhóm test đã được thiết kế đúng để ch�
 test** trước khi là vấn đề cấu hình Playwright — nếu thiết kế mọi test độc lập dữ liệu từ đầu
 (giống Chương 23), không cần "sửa lại" gì cả.
 
+## Góc chuyên sâu: `workerIndex` hay `parallelIndex`?
+
+> **Đính chính.** Mục "Lỗi thường gặp" bên dưới nói `workerIndex` không đảm bảo duy nhất giữa các worker đang chạy. Theo tài liệu Playwright thì ngược lại: `workerIndex` **luôn duy nhất**, kể cả so với worker đã đóng. Cả hai đều an toàn để tách dữ liệu; chúng khác nhau ở chỗ có dùng lại số cũ hay không.
+
+Khi một test đỏ, Playwright đóng worker và mở worker mới thay thế. Giả sử có 2 worker và worker thứ hai bị thay:
+
+| | Worker A | Worker B (có test đỏ) | Worker thay cho B |
+|---|---|---|---|
+| `parallelIndex` | 0 | 1 | **1**, dùng lại |
+| `workerIndex` | 0 | 1 | **2**, số mới |
+
+Từ đó suy ra cách chọn:
+
+- **`parallelIndex`** khi tài nguyên có số lượng cố định: 4 tài khoản tạo sẵn, 4 database, 4 cổng. Số luôn nằm trong khoảng 0 tới `workers − 1`. Đổi lại, worker mới nhận lại dữ liệu mà test đỏ để lại, nên phải dọn trước khi dùng.
+- **`workerIndex`** khi tạo tài nguyên mới lúc chạy. Worker mới có tài khoản mới, không dính dữ liệu cũ. Fixture ở Chương 26 dùng cách này.
+
+**Chia shard cần thêm một lớp nữa.** Mỗi máy đều đếm từ 0. Nếu các shard dùng chung một server staging, `worker0` ở máy 1 và máy 2 là cùng một tài khoản. Khi đó hãy ghép thêm số shard hoặc mã lần chạy vào email. Trong workflow của sách, mỗi shard tự chạy demo app riêng nên không gặp chuyện này.
+
+**Nhiều worker hơn chưa chắc nhanh hơn.** Trình duyệt tốn CPU và RAM. Quá số nhân của máy, các test chậm đi và bắt đầu hết giờ. Hãy đo với 2, 4, 6 rồi chọn.
+
 ## Bài tập
 
 1. Chạy `npx playwright test ch23-song-song-sharding --workers=4` vài lần liên tiếp, xác nhận luôn
@@ -128,6 +156,18 @@ test** trước khi là vấn đề cấu hình Playwright — nếu thiết k�
 4. Giải thích: vì sao sharding không giải quyết được vấn đề "đụng độ dữ liệu chung" như ở Chương 11
    — dù chia ra nhiều máy, các test trong CÙNG một shard vẫn có thể đụng độ nếu vẫn dùng chung một
    tài khoản.
+
+## Lời giải tham khảo
+
+**Bài 1.** Luôn 4 test pass. Muốn thử nặng hơn một lần chạy, thêm `--repeat-each=10`.
+
+**Bài 2.** File chạy được trong repo. Test vẫn chỉ xin `loggedInPage` như cũ, chỉ tài khoản bên trong đổi:
+
+{{code:code/playwright-tests/solutions/ch23-tai-khoan-rieng.spec.ts}}
+
+**Bài 3.** 3 shard × 4 worker = tối đa **12** test cùng lúc. 300 test chia ba, mỗi shard khoảng 100. Thời gian cả bộ bằng shard **chậm nhất**, nên chia lệch thì không đạt được mức nhanh gấp 12. Đặt `fullyParallel: true` giúp chia theo từng test thay vì theo file, đều hơn.
+
+**Bài 4.** Sharding chỉ quyết định test nào chạy ở máy nào. Trong một shard có nhiều worker, hai test vẫn có thể cùng dùng `demo@example.com` một lúc. Tệ hơn, nếu các shard trỏ vào **cùng một server**, đụng độ còn xảy ra giữa các máy, và khó tìm hơn vì log nằm ở hai nơi. Nguyên nhân là dữ liệu dùng chung, nên cách chữa phải nằm ở dữ liệu.
 
 ## Lỗi thường gặp
 

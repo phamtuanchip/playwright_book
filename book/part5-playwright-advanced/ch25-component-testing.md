@@ -10,6 +10,14 @@
 > `playwright-tests`. Đã kiểm chứng thật: `npm test` build bằng Vite, mount component trong
 > Chromium thật, 2/2 test pass.
 
+## Câu chuyện: một component, bảy màn hình
+
+`PasswordField` của Phúc được dùng ở bảy nơi: đăng nhập, đăng ký, đổi mật khẩu và bốn chỗ khác. Mỗi lần sửa nó, Hà phải chạy test của cả bảy màn hình, mà bốn trong số đó cần tài khoản quản trị.
+
+"Em chỉ muốn biết cái nút con mắt có chạy không," Phúc nói. "Sao phải đăng nhập làm admin để biết?"
+
+Họ thử đưa riêng component lên trình duyệt, không server, không đăng nhập. Hai test, vài giây. Test của bảy màn hình vẫn còn, nhưng giờ chúng chỉ kiểm việc của màn hình, không kiểm lại nút con mắt bảy lần.
+
 ## 25.1. Component testing khác E2E testing ở đâu?
 
 Toàn bộ Phần IV-V tới giờ là **E2E testing**: mở trình duyệt, điều hướng tới một **URL thật** của
@@ -134,6 +142,26 @@ Nhắc lại Testing Pyramid (Chương 2): component testing nằm **giữa** un
 tốc độ/phạm vi — hợp lý để viết nhiều component test cho các component dùng lại nhiều nơi, thay vì
 chỉ dựa vào E2E test để gián tiếp kiểm tra chúng.
 
+## Góc chuyên sâu: test ở Node, component ở trình duyệt
+
+Khi viết `mount(<PasswordField ... />)`, bạn thấy như thể component nằm ngay trong test. Thực ra có hai thế giới:
+
+```mermaid
+flowchart LR
+    A["Test (Node.js)<br/>mount(JSX)"] -->|"props được chuyển<br/>qua ranh giới"| B["Trình duyệt<br/>React vẽ component"]
+    B -->|"gọi onChange"| A
+```
+
+Vì props phải đi qua ranh giới, có vài giới hạn:
+
+- **Dữ liệu đơn giản** (chuỗi, số, object thường) đi qua được.
+- **Callback** đi qua được, nhưng chạy ở phía Node và **bất đồng bộ**. Component không nhận được giá trị trả về ngay lập tức.
+- **Object có hành vi** (instance của class, kết nối, store đang sống) không đi qua được. Cách giải là viết một component bọc nhỏ trong file `.story.tsx`, tạo store ở **bên trong** trình duyệt, rồi mount component bọc đó.
+
+Test thứ hai của chương có một chi tiết đáng để ý: `value=""` là cố định, nên sau khi gõ, ô nhập không giữ chữ. Test chỉ kiểm `onChange` được gọi đúng. Muốn kiểm ô hiện đúng chữ vừa gõ, cần component bọc có `useState`.
+
+Gói này vẫn mang tên **experimental**, nên API có thể đổi giữa các phiên bản. Hãy ghim phiên bản, và cân nhắc Vitest Browser Mode nếu dự án đã dùng Vite.
+
 ## Bài tập
 
 1. Chạy `npm install && npx playwright install chromium && npm test` trong
@@ -145,6 +173,41 @@ chỉ dựa vào E2E test để gián tiếp kiểm tra chúng.
 4. Nếu dự án của bạn dùng Vue hoặc Svelte thay vì React, tìm package tương ứng
    (`@playwright/experimental-ct-vue`, `@playwright/experimental-ct-svelte`) — cấu hình có gì
    khác so với bản React ở chương này?
+
+## Lời giải tham khảo
+
+**Bài 1.** Dòng cuối là `2 passed`. Lần đầu lâu hơn vì phải đóng gói component.
+
+**Bài 2.** Thêm prop, gắn vào cả ô nhập lẫn nút:
+
+```tsx
+type PasswordFieldProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+};
+
+export function PasswordField({ label, value, onChange, disabled = false }: PasswordFieldProps) {
+  // ... trong JSX: thêm disabled={disabled} cho <input> và <button>
+}
+```
+
+```tsx
+test("disabled khoá cả ô nhập lẫn nút hiện ký tự", async ({ mount }) => {
+  const component = await mount(
+    <PasswordField label="Mật khẩu" value="abc" onChange={() => {}} disabled />
+  );
+  await expect(component.getByLabel("Mật khẩu")).toBeDisabled();
+  await expect(component.getByRole("button", { name: "Hiện ký tự" })).toBeDisabled();
+});
+```
+
+Đã chạy thử: 3 test pass. Mặc định `false` giúp mọi nơi đang dùng component không phải sửa gì.
+
+**Bài 3.** Trên máy viết sách, 3 test component mất khoảng 5 giây, trong đó một phần là đóng gói; cả bộ E2E mất khoảng một phút. Component test nhanh hơn vì không có server, không đăng nhập, không chuyển trang, và chỉ tải một component. So sánh công bằng thì phải chia theo số test, vì hai bộ có số lượng khác nhau.
+
+**Bài 4.** Cấu hình gần như giống hệt: đổi import sang package tương ứng. Khác biệt chính ở cách mount: Vue truyền `mount(PasswordField, { props: {...}, slots: {...} })`, và sự kiện nghe qua `on`. Trước khi chọn, hãy xem trang npm của gói để biết phiên bản mới nhất còn được phát hành đều không; các gói này cập nhật không đồng đều.
 
 ## Lỗi thường gặp
 

@@ -10,6 +10,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch11-login-test-cases.spec.ts` — tự động hoá **toàn bộ
 > 10 test case** ở `code/ch01-sdlc/test-case-list-login.md`, chạy được ngay bây giờ.
 
+## Câu chuyện: TC-07 lúc xanh lúc đỏ
+
+Hà tự động hoá xong 10 test case. Chạy lần một, xanh hết. Chạy lần hai, TC-01 đỏ: "Tài khoản tạm khoá". Lần ba lại xanh.
+
+Cô đọc lại TC-01 mười lần mà không thấy gì sai. Thật ra TC-01 không sai. Ở một tiến trình khác, cùng lúc đó, TC-07 đang cố tình nhập sai 5 lần vào **đúng tài khoản ấy**.
+
+"Test của em không flaky," Dũng nói sau khi xem log server. "Hai test đang giành nhau một tài khoản." Đây là lần đầu Hà hiểu rằng dữ liệu cũng là một phần của test. Mục 11.5 kể cách sách xử lý tạm, còn Chương 23 giải quyết tận gốc.
+
 ## 11.1. Locator — chọn phần tử để thao tác
 
 **Locator** đại diện cho cách tìm một phần tử trên trang. Playwright khuyến nghị mạnh mẽ: ưu tiên
@@ -96,6 +104,22 @@ nguồn dữ liệu chung khi chạy song song. Giải pháp tạm thời (đã 
 `playwright.config.ts`, chạy tuần tự cho tới khi Chương 23 dạy cách seed dữ liệu riêng cho từng
 worker — lúc đó có thể bật lại chạy song song an toàn.
 
+## Góc chuyên sâu: locator là câu mô tả, không phải phần tử
+
+```ts
+const button = page.getByRole("button", { name: "Đăng nhập" });
+```
+
+Dòng này **chưa tìm gì cả**. Nó chỉ lưu một câu mô tả. Mỗi lần bạn gọi `click()` hay `expect(...)`, Playwright mới tìm lại trên trang ở thời điểm đó. Vì vậy một locator khai báo từ đầu test vẫn dùng được sau khi React vẽ lại toàn bộ trang, và lỗi "stale element" quen thuộc của Selenium hầu như biến mất.
+
+**Chế độ nghiêm ngặt.** Action trên một locator khớp nhiều phần tử sẽ báo lỗi thay vì lấy phần tử đầu tiên. Khi gặp, thử theo thứ tự này:
+
+1. Thu hẹp phạm vi: `page.getByRole("row", { name: "Đơn 42" }).getByRole("button", { name: "Xoá" })`.
+2. Lọc: `page.getByRole("listitem").filter({ hasText: "Hết hàng" })`.
+3. `.first()` hoặc `.nth()` chỉ khi **thứ tự là điều bạn muốn kiểm**, ví dụ "đơn mới nhất nằm trên cùng".
+
+**Hai loại `expect`.** `await expect(locator).toHaveText(...)` thử lại tới khi đúng, mặc định tối đa 5 giây. `expect(giaTri).toBe(...)` so sánh một lần duy nhất. Quên `await` ở loại thứ nhất, test có thể kết thúc trước khi kiểm xong; rule `no-floating-promises` của typescript-eslint bắt được lỗi này.
+
 ## Bài tập
 
 1. Chạy `npm test` trong `code/playwright-tests/`, xác nhận toàn bộ 14 test (Chương 8, 9, 11) pass.
@@ -107,6 +131,27 @@ worker — lúc đó có thể bật lại chạy song song an toàn.
    mong đợi.
 4. Trong `ch11-login-test-cases.spec.ts`, tìm dòng dùng CSS selector thô (`page.locator("#...")`) —
    giải thích tại sao ở đó không dùng được `getByRole`/`getByLabel`/`getByText`.
+
+## Lời giải tham khảo
+
+**Bài 1.** `npm test -- ch08 ch09 ch11` cho 14 test pass (repo hiện có thêm test của các chương sau).
+
+**Bài 2.** Chỉ bỏ `workers: 1` thì các test trong cùng file vẫn chạy lần lượt, vì `fullyParallel: false`; các **file** khác nhau mới chạy cùng lúc. Do đó xung đột xảy ra giữa TC-07 và test đăng nhập ở file khác, và không phải lần nào cũng gặp. Muốn thấy rõ hơn, tạm đặt thêm `fullyParallel: true`. Nhớ hoàn tác cả hai.
+
+**Bài 3.** Ví dụ GH-02 của giỏ hàng, viết cho app của bạn:
+
+```ts
+test("GH-02: đổi số lượng thì tổng tiền cập nhật", async ({ page }) => {
+  await page.goto("/cart");
+  const row = page.getByRole("row", { name: "Áo thun" });
+  await row.getByLabel("Số lượng").fill("3");
+  await expect(page.getByTestId("cart-total")).toHaveText("300.000 đ");
+});
+```
+
+Tự kiểm: tạm sửa kết quả mong đợi thành số sai và chạy lại. Test phải đỏ.
+
+**Bài 4.** Đó là các dòng như `page.locator("#email-error")` và `page.locator("#server-error")`. Ô lỗi là `<span>` không có role, không có nhãn. `getByText("Email là bắt buộc")` tìm được chữ, nhưng không chứng minh chữ nằm **đúng dưới ô email**. Riêng `#server-error` có `role="alert"`, nên dùng `page.getByRole("alert")` cũng được và còn tốt hơn: nó kiểm luôn việc trình đọc màn hình sẽ đọc thông báo.
 
 ## Lỗi thường gặp
 

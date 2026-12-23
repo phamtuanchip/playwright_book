@@ -3,6 +3,12 @@
 Bảng tổng hợp các nguyên tắc đã học xuyên suốt sách, tổ chức theo checklist thực dụng — dùng để tự
 rà soát trước khi coi một automation test (hoặc cả suite) là "xong".
 
+## Câu chuyện: tờ giấy dán cạnh màn hình
+
+Cạnh màn hình của Hà có một tờ giấy đã sờn góc. Ban đầu nó chỉ có một dòng: "Test này có thể đỏ không?" Mỗi lần vấp phải lỗi gì, cô thêm một dòng.
+
+Khi có người mới vào nhóm, Hà không đưa tờ giấy đó. Cô đưa một tờ trắng và phụ lục này, rồi nói: "Dùng tạm cái này, nhưng sau một tháng em phải có tờ của riêng em." Danh sách của người khác chỉ hữu ích cho tới khi bạn biết vì sao từng dòng có mặt ở đó.
+
 ## Checklist khi viết một test case mới
 
 - [ ] **Test case có "Kết quả mong đợi" cụ thể, đo lường được** trước khi viết code — không viết
@@ -56,3 +62,29 @@ rà soát trước khi coi một automation test (hoặc cả suite) là "xong".
 Trước khi thực hiện action, Playwright chờ phần tử: (1) attached vào DOM, (2) visible, (3) stable
 (không đang animation), (4) receives events (không bị đè), (5) không disabled. Hiểu 5 điều kiện
 này giúp debug nhanh hơn khi một action bị timeout (Chương 14).
+
+## Góc chuyên sâu: biến checklist thành thứ máy tự kiểm
+
+Checklist dựa vào trí nhớ sẽ bị quên vào đúng ngày bận nhất. Dòng nào máy kiểm được thì giao cho máy:
+
+| Dòng trong checklist | Cách để máy kiểm |
+|---|---|
+| Không có `waitForTimeout` | Rule `playwright/no-wait-for-timeout` của `eslint-plugin-playwright` |
+| Không quên `await` | Rule `@typescript-eslint/no-floating-promises` |
+| Không sót `test.only` | `forbidOnly` trên CI, đã có trong config của sách |
+| Test độc lập | Chạy với nhiều worker và `--repeat-each` theo lịch hằng đêm |
+| Đúng kiểu dữ liệu | `npm run typecheck` trên CI, đã có |
+
+Phần còn lại, như "kết quả mong đợi có khớp yêu cầu không", cần người đọc. Đó là nơi nên dành thời gian review, thay vì đi tìm lệnh chờ bị sót.
+
+## Bài tập
+
+1. Chọn một test bạn đã viết khi đọc sách và chấm theo nhóm "Checklist khi viết một test case mới".
+   Dòng nào chưa đạt?
+2. Trong `code/ch06-ky-nang-automation-qa/bad-example.spec.ts`, tìm những dòng checklist bị vi phạm.
+
+## Lời giải tham khảo
+
+**Bài 1.** Dòng hay thiếu nhất là "dữ liệu được seed/reset rõ ràng". Cách tự kiểm nhanh: chạy test hai lần liên tiếp mà không khởi động lại server. Lần hai đỏ nghĩa là test để lại dấu vết.
+
+**Bài 2.** Vi phạm cả sáu dòng của nhóm đầu: kết quả mong đợi mơ hồ (`toBeTruthy`), locator theo cấu trúc DOM, có `waitForTimeout`, assertion không khớp test case, test sau phụ thuộc test trước, và không reset dữ liệu.

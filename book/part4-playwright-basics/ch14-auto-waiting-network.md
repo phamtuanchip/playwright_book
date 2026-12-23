@@ -10,6 +10,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch14-auto-waiting-network.spec.ts` — 3 test minh hoạ cả ba
 > kỹ thuật trên, và một **bug thật** được phát hiện + sửa ngay trong chương này.
 
+## Câu chuyện: nút bấm im lặng
+
+Phúc nhận một ảnh chụp màn hình từ khách: form đăng nhập, đã điền đủ, không có thông báo gì. "Bấm mãi không thấy gì xảy ra." Trên máy Phúc mọi thứ bình thường.
+
+Hà nghi server lúc đó bị lỗi, nhưng làm sao bắt server lỗi đúng lúc mình cần? Cô không đụng vào server. Cô chặn request ngay trong trình duyệt và trả về lỗi 500 giả. Lần đầu tiên, cả hai nhìn thấy đúng cái màn hình im lặng mà khách đã thấy.
+
+Chuyện này là bug thật của demo app, kể chi tiết ở mục 14.3. Còn bài tập 3 cho bạn thử tình huống tiếp theo: không phải server lỗi, mà mất mạng hẳn.
+
 ## 14.1. Auto-waiting chính xác chờ những gì?
 
 Từ Chương 10 đến giờ, sách nhắc nhiều lần "auto-waiting" nhưng chưa giải thích **chính xác**
@@ -111,6 +119,23 @@ expect(requestBody.email).toBe("demo@example.com"); // xác nhận đúng dữ l
 nghe", khiến `await responsePromise` treo mãi. Đây là kỹ thuật nền tảng sẽ dùng lại ở Chương 20 khi
 viết API test.
 
+## Góc chuyên sâu: ba cái đồng hồ chạy lồng nhau
+
+> **Đính chính.** Mục 14.1 nói action có timeout mặc định 30 giây. Chính xác hơn: action mặc định **không có** timeout riêng (`actionTimeout: 0`). Con số 30 giây là timeout của **cả test**, và action bị dừng theo khi test hết giờ.
+
+| Đồng hồ | Mặc định | Đặt ở |
+|---|---|---|
+| Cả test, gồm cả `beforeEach` và phần setup của fixture | 30 giây | `timeout` |
+| Mỗi `expect(...)` tự thử lại | 5 giây | `expect.timeout` |
+| Mỗi action (`click`, `fill`...) | Không giới hạn riêng | `use.actionTimeout` |
+| Mỗi lần điều hướng (`goto`) | Không giới hạn riêng | `use.navigationTimeout` |
+
+Hệ quả: nếu `click()` không tìm thấy nút, nó dùng hết 30 giây của cả test. Đặt `actionTimeout: 10_000` giúp lỗi hiện sớm hơn và chỉ đúng chỗ.
+
+**Khi nào dùng `waitForResponse`, khi nào không?** Nếu người dùng nhìn thấy kết quả trên màn hình, hãy chờ kết quả đó bằng `expect`. Chỉ chờ response khi màn hình không cho biết việc đã xong, hoặc bạn cần kiểm chính nội dung request.
+
+**Tránh `networkidle`.** Trạng thái "mạng yên lặng" không có nghĩa là "trang sẵn sàng". App có đo lường hay kết nối thời gian thực có thể không bao giờ yên lặng. Tài liệu Playwright cũng khuyên không dùng nó để test.
+
 ## Bài tập
 
 1. Chạy `npm test`, xác nhận toàn bộ 25 test pass.
@@ -122,6 +147,18 @@ viết API test.
    thông báo lỗi hiện tại có phù hợp với tình huống này không.
 4. Dùng `waitForResponse` để viết một test xác nhận: khi đăng nhập **sai** mật khẩu, request gửi
    lên `/api/login` vẫn chứa đúng email đã nhập (không bị rỗng hay sai định dạng).
+
+## Lời giải tham khảo
+
+**Bài 1.** `npm test -- ch08 ch09 ch11 ch12 ch13 ch14` cho 25 test pass.
+
+**Bài 2.** Test "giả lập lỗi server 500" đỏ, với `Expected: "Có lỗi xảy ra, vui lòng thử lại."` và `Received: ""`. Hai test còn lại vẫn xanh, vì chúng nhận JSON hợp lệ. Khôi phục `try/catch` rồi chạy lại để chắc đã xanh.
+
+**Bài 3 và 4.** File chạy được trong repo:
+
+{{code:code/playwright-tests/solutions/ch14-network.spec.ts}}
+
+Với bài 3, giao diện báo "Có lỗi xảy ra, vui lòng thử lại." và nút vẫn bấm được, nên người dùng có đường đi tiếp. Tuy vậy câu này chưa thật phù hợp: người mất mạng không biết vấn đề nằm ở mạng của họ. Một cải tiến hợp lý là phân biệt hai trường hợp: `fetch` ném lỗi (không có response) thì báo "Không kết nối được, hãy kiểm tra mạng"; có response nhưng `res.ok` là `false` thì giữ câu hiện tại.
 
 ## Lỗi thường gặp
 

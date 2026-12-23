@@ -1,216 +1,123 @@
-// Build script: book/*.md (Markdown, per manifest.json) -> dist/*.html
-// Renders Mermaid diagrams client-side (with pan/zoom controls) and highlights code with highlight.js.
+// Build script: book/*.md (Markdown, theo manifest.json) -> dist/ (HTML cho GitHub Pages).
+// Bố cục lấy từ sách Rust. Đường dẫn từng chương (partN-.../chNN-....html) không được đổi: đã có người lưu link.
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
-const MarkdownIt = require("markdown-it");
+const { ROOT, REPO, MANIFEST, chapters, esc, stripTags, decode, numberedTitle, renderChapter, opener, cover } = require("./render");
 
-const ROOT = path.resolve(__dirname, "..");
-const BOOK_DIR = path.join(ROOT, "book");
 const DIST_DIR = path.join(ROOT, "dist");
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(BOOK_DIR, "manifest.json"), "utf8"));
+const PDF = "automation-testing-voi-playwright.pdf";
+const CDN = "https://cdnjs.cloudflare.com/ajax/libs";
+const THEME_BOOT = `(function(r){var t,z;try{t=localStorage.getItem('pw-theme');z=localStorage.getItem('pw-size')}catch(e){}r.dataset.theme=t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');if(z)r.style.setProperty('--zoom',z)})(document.documentElement)`;
+const ICON = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='5' fill='%238c1526'/><path d='M6 0v32' stroke='%236d0f1d' stroke-width='4'/><text x='18' y='23' font-family='sans-serif' font-size='19' font-weight='700' text-anchor='middle' fill='%23f3d68b'>P</text></svg>`;
 
-const md = new MarkdownIt({ html: true, linkify: true, typographer: false });
+const minutes = (html) => Math.max(1, Math.round(stripTags(html).split(/\s+/).filter(Boolean).length / 210));
 
-// Render ```mermaid fences as <pre class="mermaid"> for client-side rendering; everything else
-// falls through to the default fence renderer (highlight.js highlights it client-side).
-const defaultFence = md.renderer.rules.fence || function (tokens, idx, options, env, self) {
-  return self.renderToken(tokens, idx, options);
-};
-md.renderer.rules.fence = function (tokens, idx, options, env, self) {
-  const token = tokens[idx];
-  const lang = (token.info || "").trim().split(/\s+/)[0];
-  if (lang === "mermaid") {
-    return `<pre class="mermaid">\n${md.utils.escapeHtml(token.content)}</pre>\n`;
-  }
-  return defaultFence(tokens, idx, options, env, self);
-};
-
-// Flat, ordered list of chapters with part context.
-const flatChapters = [];
-for (const part of MANIFEST.parts) {
-  for (const ch of part.chapters) {
-    flatChapters.push({ ...ch, partId: part.id, partTitle: part.title });
-  }
-}
-
-function chapterOutPath(ch) {
-  return path.join(DIST_DIR, ch.partId, `${ch.slug}.html`);
-}
-
-function chapterMdPath(ch) {
-  return path.join(BOOK_DIR, ch.partId, `${ch.slug}.md`);
-}
-
-// Most entries are numbered chapters ("12. Tiêu đề"); an entry with an explicit
-// "label" (used for appendix entries) renders as "Phụ lục A — Tiêu đề" instead.
-function numberedTitle(ch) {
-  return ch.label ? `${ch.label} — ${ch.title}` : `${ch.num}. ${ch.title}`;
-}
-
-function relLink(fromFile, toFile) {
-  let rel = path.relative(path.dirname(fromFile), toFile).split(path.sep).join("/");
-  if (!rel.startsWith(".")) rel = "./" + rel;
-  return rel;
-}
-
-function renderSidebar(currentSlug, outFile) {
-  let html = `<nav class="sidebar"><div class="sidebar-title"><a href="${relLink(outFile, path.join(DIST_DIR, "index.html"))}">${md.utils.escapeHtml(MANIFEST.title)}</a></div>`;
-  for (const part of MANIFEST.parts) {
-    html += `<div class="sidebar-part"><div class="sidebar-part-title">${md.utils.escapeHtml(part.title)}</div><ul>`;
-    for (const ch of part.chapters) {
-      const has = fs.existsSync(chapterMdPath({ ...ch, partId: part.id }));
-      const active = ch.slug === currentSlug ? " active" : "";
-      const cls = (has ? "" : "planned") + active;
-      const href = relLink(outFile, chapterOutPath({ ...ch, partId: part.id }));
-      html += `<li class="${cls.trim()}"><a href="${href}">${md.utils.escapeHtml(numberedTitle(ch))}</a></li>`;
+function sidebar(active, root) {
+  let h = `<aside class="sidebar" id="muc-luc"><nav aria-label="Mục lục sách"><a class="side-title" href="${root}index.html">${esc(MANIFEST.title)}</a>`;
+  MANIFEST.parts.forEach((part, i) => {
+    const list = chapters.filter((c) => c.part === part);
+    const open = list.includes(active) || (!active && i === 0);
+    h += `<details class="side-part"${open ? " open" : ""}><summary>${esc(part.title)}</summary><ul>`;
+    for (const c of list) {
+      h += `<li><a${c === active ? ' class="active" aria-current="page"' : ""} href="${root}${c.href}"><span class="n">${c.short}</span><span>${esc(c.title)}</span></a></li>`;
     }
-    html += `</ul></div>`;
-  }
-  html += `</nav>`;
-  return html;
-}
-
-function pageShell({ title, bodyHtml, sidebarHtml, cssHref, prevNext }) {
-  return `<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${md.utils.escapeHtml(title)}</title>
-<link rel="stylesheet" href="${cssHref}">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
-</head>
-<body>
-<button class="nav-toggle" id="navToggle" aria-label="Mở/đóng mục lục">☰</button>
-${sidebarHtml}
-<main class="content">
-<article>
-${bodyHtml}
-</article>
-${prevNext}
-</main>
-<script>
-document.getElementById('navToggle').addEventListener('click', function () {
-  document.querySelector('.sidebar').classList.toggle('open');
-});
-
-if (window.hljs) { hljs.highlightAll(); }
-
-if (window.mermaid) {
-  mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
-  mermaid.run({ querySelector: '.mermaid' }).then(function () {
-    document.querySelectorAll('.mermaid-wrap').forEach(function (wrap) {
-      var svg = wrap.querySelector('svg');
-      if (!svg || !window.svgPanZoom) return;
-      // Give the SVG concrete pixel dimensions (not "100%") before handing it to
-      // svg-pan-zoom: percentage sizing lets the browser's own preserveAspectRatio
-      // scaling stack on top of svg-pan-zoom's transform, which throws its fit/center
-      // math off by the extra scale factor.
-      svg.style.maxWidth = 'none';
-      svg.setAttribute('width', wrap.clientWidth);
-      svg.setAttribute('height', wrap.clientHeight);
-      var pz = svgPanZoom(svg, {
-        zoomEnabled: true,
-        controlIconsEnabled: true,
-        fit: true,
-        center: true,
-        minZoom: 0.3,
-        maxZoom: 10
-      });
-    });
+    h += "</ul></details>";
   });
+  return `${h}<p class="side-links"><a href="${root}${PDF}">Tải bản PDF đã phát hành</a><a href="${REPO}/tree/main/code">Code mẫu trên GitHub</a></p></nav></aside>`;
 }
-</script>
-</body>
-</html>
+
+function shell({ title, desc, cls, root, active, main }) {
+  // Chỉ tải thư viện khi trang thật sự cần. Không có mạng: chữ, code và nguồn sơ đồ vẫn đọc được.
+  const libs = [
+    main.includes('class="language-') && `<script defer src="${CDN}/highlight.js/11.9.0/highlight.min.js"></script>`,
+    main.includes('class="mermaid"') && `<script defer src="${CDN}/mermaid/10.9.1/mermaid.min.js"></script>`,
+  ].filter(Boolean).join("");
+  return `<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><meta name="theme-color" content="#8c1526"><link rel="icon" href="${ICON}">
+<link rel="stylesheet" href="${root}assets/fonts.css"><link rel="stylesheet" href="${root}assets/style.css"><script>${THEME_BOOT}</script>${libs}<script src="${root}assets/reader.js" defer></script></head>
+<body class="${cls}" data-root="${root}"><a class="skip-link" href="#noi-dung">Đến nội dung</a>
+<header class="bar"><button class="bar-btn" type="button" data-act="menu" aria-controls="muc-luc" aria-expanded="false">Mục lục</button><a class="bar-title" href="${root}index.html">${esc(MANIFEST.title)}</a><span class="bar-space"></span><button class="bar-btn" type="button" data-act="search">Tìm kiếm</button><button class="bar-btn" type="button" data-act="type" aria-expanded="false" aria-controls="tuy-chon">Cỡ chữ và màu</button><div class="type-panel" id="tuy-chon" hidden><div class="seg" role="group" aria-label="Cỡ chữ"><button type="button" data-zoom="-1">Nhỏ hơn</button><button type="button" data-zoom="1">Lớn hơn</button></div><div class="seg" role="group" aria-label="Màu nền"><button type="button" data-theme-set="light">Sáng</button><button type="button" data-theme-set="sepia">Giấy</button><button type="button" data-theme-set="dark">Tối</button></div></div><div class="progress" aria-hidden="true"><i></i></div></header>
+<div class="layout">${sidebar(active, root)}<main id="noi-dung" tabindex="-1">${main}</main></div>
+<dialog class="search" aria-label="Tìm trong sách"><form method="dialog"><input type="search" placeholder="Tìm trong sách, không cần gõ dấu" aria-label="Từ khóa" autocomplete="off"><button type="submit">Đóng</button></form><ol class="results"></ol></dialog></body></html>
 `;
 }
 
-// Give every rendered <pre class="mermaid">...</pre> diagram a fixed-height, bordered viewport
-// (a wrapping <div class="mermaid-wrap">) so svg-pan-zoom has room to work in.
-function wrapMermaidDiagrams(bodyHtml) {
-  const OPEN = '<pre class="mermaid">';
-  const parts = bodyHtml.split(OPEN);
-  let out = parts[0];
-  for (let i = 1; i < parts.length; i++) {
-    const seg = parts[i];
-    const closeIdx = seg.indexOf("</pre>");
-    out += '<div class="mermaid-wrap">' + OPEN + seg.slice(0, closeIdx + 6) + "</div>" + seg.slice(closeIdx + 6);
-  }
-  return out;
+function turn(prev, next, root) {
+  const link = (c, cls, rel, word) =>
+    c ? `<a class="${cls}" rel="${rel}" href="${root}${c.href}"><span>${word}</span><strong>${esc(numberedTitle(c))}</strong></a>` : "<span></span>";
+  return `<nav class="turn" aria-label="Chuyển chương">${link(prev, "turn-prev", "prev", "Chương trước")}${link(next, "turn-next", "next", "Đọc tiếp")}</nav>`;
 }
 
-function buildChapterPage(ch, index) {
-  const mdPath = chapterMdPath(ch);
-  const outFile = chapterOutPath(ch);
-  const cssHref = relLink(outFile, path.join(DIST_DIR, "assets", "style.css"));
-  let bodyHtml;
-  if (fs.existsSync(mdPath)) {
-    const src = fs.readFileSync(mdPath, "utf8");
-    bodyHtml = md.render(src);
-    bodyHtml = wrapMermaidDiagrams(bodyHtml);
-  } else {
-    bodyHtml = `<h1>${md.utils.escapeHtml(numberedTitle(ch))}</h1><p class="tbd">Chương này đang được biên soạn.</p>`;
-  }
-  const prev = flatChapters[index - 1];
-  const next = flatChapters[index + 1];
-  let prevNext = `<div class="prev-next">`;
-  prevNext += prev ? `<a class="prev" href="${relLink(outFile, chapterOutPath(prev))}">&larr; ${md.utils.escapeHtml(numberedTitle(prev))}</a>` : `<span></span>`;
-  prevNext += next ? `<a class="next" href="${relLink(outFile, chapterOutPath(next))}">${md.utils.escapeHtml(numberedTitle(next))} &rarr;</a>` : `<span></span>`;
-  prevNext += `</div>`;
-
-  const html = pageShell({
-    title: `${numberedTitle(ch)} — ${MANIFEST.title}`,
-    bodyHtml,
-    sidebarHtml: renderSidebar(ch.slug, outFile),
-    cssHref,
-    prevNext
-  });
-  fs.mkdirSync(path.dirname(outFile), { recursive: true });
-  fs.writeFileSync(outFile, html, "utf8");
+function pageToc(sections) {
+  // Giống sách Rust: mục cấp 3 trong lề chỉ hiện khi được đánh số.
+  const items = sections.filter((x) => x.level === 2);
+  if (items.length < 2) return "";
+  return `<nav class="page-toc" aria-label="Trong chương này"><p>Trong chương này</p><ul>${items.map((x) => `<li class="l2"><a href="#${x.id}">${esc(x.label)}</a></li>`).join("")}</ul></nav>`;
 }
 
-function buildIndex() {
-  const outFile = path.join(DIST_DIR, "index.html");
-  const cssHref = relLink(outFile, path.join(DIST_DIR, "assets", "style.css"));
-  let toc = `<h1>${md.utils.escapeHtml(MANIFEST.title)}</h1><p class="subtitle">${md.utils.escapeHtml(MANIFEST.subtitle)}</p>`;
-  for (const part of MANIFEST.parts) {
-    toc += `<h2>${md.utils.escapeHtml(part.title)}</h2><ul>`;
-    for (const ch of part.chapters) {
-      const has = fs.existsSync(chapterMdPath({ ...ch, partId: part.id }));
-      const href = relLink(outFile, chapterOutPath({ ...ch, partId: part.id }));
-      toc += `<li class="${has ? "" : "planned"}"><a href="${href}">${md.utils.escapeHtml(numberedTitle(ch))}</a>${has ? "" : ' <span class="badge">sắp có</span>'}</li>`;
-    }
-    toc += `</ul>`;
-  }
-  const html = pageShell({
-    title: MANIFEST.title,
-    bodyHtml: toc,
-    sidebarHtml: renderSidebar(null, outFile),
-    cssHref,
-    prevNext: ""
+/** Chỉ mục tìm kiếm: [vị trí chương, id mục, tên mục, chữ], cắt theo tiêu đề h2/h3. Bỏ sơ đồ và code. */
+function indexChapter(i, html) {
+  const text = (s) => decode(stripTags(s.replace(/<(p|li|td|th|h\d|summary|div)\b/g, " <$1"))).replace(/\s+/g, " ").trim();
+  return html.replace(/<figure[\s\S]*?<\/figure>/g, " ").split(/(?=<h[23] )/).flatMap((seg) => {
+    const head = seg.match(/^<h[23] id="([^"]+)"[^>]*>([\s\S]*?)<\/h[23]>/);
+    const body = text(head ? seg.slice(head[0].length) : seg);
+    return body ? [[i, head ? head[1] : "", head ? text(head[2]) : "", body]] : [];
   });
-  fs.writeFileSync(outFile, html, "utf8");
+}
+
+function home(times) {
+  const total = Math.round([...times.values()].reduce((a, b) => a + b, 0) / 60);
+  const toc = MANIFEST.parts.map((part) => {
+    const items = chapters.filter((c) => c.part === part).map((c) =>
+      `<li><a href="${c.href}"><span class="n">${c.short}</span><span class="t">${esc(c.title)}<small>${esc(c.summary)}</small></span><span class="m">${times.get(c)} phút</span></a></li>`);
+    return `<section class="home-part"><h2>${esc(part.title)}</h2><p>${esc(part.summary)}</p><ol>${items.join("")}</ol></section>`;
+  }).join("");
+  const count = chapters.filter((c) => !c.label).length;
+  return `<section class="hero">${cover()}<div class="hero-text"><h1>${esc(MANIFEST.title)}</h1><p class="lead">${esc(MANIFEST.subtitle)}</p><p class="hero-act"><a class="btn" data-continue href="${chapters[0].href}">Bắt đầu đọc</a><a class="btn btn-line" href="${PDF}">Tải bản PDF</a></p><p class="hero-note">${count} chương và ${chapters.length - count} phụ lục, khoảng ${total} giờ đọc. Trang web luôn là bản mới nhất; file PDF là bản đã phát hành gần nhất nên có thể thiếu phần vừa thêm.</p><p class="hero-note">Hà, Dũng, Phúc, chị Mai, chị Ngân trong các câu chuyện đầu chương là nhân vật hư cấu.</p></div></section><div class="home-toc">${toc}</div>`;
 }
 
 function copyAssets() {
-  const cssSrc = path.join(__dirname, "style.css");
-  const cssOut = path.join(DIST_DIR, "assets", "style.css");
-  fs.mkdirSync(path.dirname(cssOut), { recursive: true });
-  fs.copyFileSync(cssSrc, cssOut);
+  const out = path.join(DIST_DIR, "assets");
+  fs.mkdirSync(out, { recursive: true });
+  fs.copyFileSync(path.join(__dirname, "book.css"), path.join(out, "style.css"));
+  for (const name of ["fonts.css", "reader.js"]) fs.copyFileSync(path.join(__dirname, name), path.join(out, name));
+  fs.cpSync(path.join(__dirname, "fonts"), path.join(out, "fonts"), { recursive: true });
+}
+
+// Dọn HTML/asset cũ nhưng giữ PDF phát hành: PDF chỉ được dựng lại khi có tag phiên bản.
+function cleanDist(dir = DIST_DIR) {
+  if (!fs.existsSync(dir)) return;
+  for (const name of fs.readdirSync(dir)) {
+    if (name.toLowerCase().endsWith(".pdf")) continue;
+    fs.rmSync(path.join(dir, name), { recursive: true, force: true });
+  }
 }
 
 function main() {
-  fs.rmSync(DIST_DIR, { recursive: true, force: true });
+  // Dựng xong mọi chương trong bộ nhớ rồi mới dọn dist/, để lỗi nguồn không làm mất bản đang có.
+  const root = "../";
+  const pages = chapters.map((c) => renderChapter(c, { link: (to) => root + to.href }));
+  const times = new Map(chapters.map((c, i) => [c, minutes(pages[i].html)]));
+  cleanDist();
   copyAssets();
-  flatChapters.forEach(buildChapterPage);
-  buildIndex();
-  console.log(`Đã build ${flatChapters.length} chương vào ${path.relative(ROOT, DIST_DIR)}/`);
+  chapters.forEach((c, i) => {
+    const { html, sections, title } = pages[i];
+    const file = path.join(DIST_DIR, c.href);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const main = `${opener(c, title, times.get(c))}<div class="page"><article class="prose">${html}</article>${pageToc(sections)}</div>${turn(chapters[i - 1], chapters[i + 1], root)}`;
+    fs.writeFileSync(file, shell({ title: `${numberedTitle(c)} — ${MANIFEST.title}`, desc: c.summary, cls: "p-chapter", root, active: c, main }), "utf8");
+  });
+  fs.writeFileSync(path.join(DIST_DIR, "search.json"), JSON.stringify({
+    c: chapters.map((c) => [c.href, numberedTitle(c)]),
+    s: chapters.flatMap((c, i) => indexChapter(i, pages[i].html)),
+  }), "utf8");
+  fs.writeFileSync(path.join(DIST_DIR, "index.html"), shell({ title: MANIFEST.title, desc: MANIFEST.subtitle, cls: "p-home", root: "", active: null, main: home(times) }), "utf8");
+  console.log(`Đã build ${chapters.length} chương vào ${path.relative(ROOT, DIST_DIR)}/`);
 }
 
-main();
+if (require.main === module) main();
+
+module.exports = { cleanDist };

@@ -10,6 +10,14 @@
 > Code mẫu: `fixtures.ts` (fixture `workerAccount`, `isolatedLoggedInPage`) +
 > `tests/ch26-custom-fixtures-nang-cao.spec.ts` + `tools/simple-reporter.js`.
 
+## Câu chuyện: một phút rưỡi để tạo tài khoản
+
+Sau khi mỗi test có tài khoản riêng, bộ test hết flaky nhưng chậm đi. Hà đo thử: tạo tài khoản trên staging mất 0,8 giây, nhân với hơn một trăm test.
+
+"Sao mỗi test phải có tài khoản **mới**?" Dũng hỏi. "Các test trong cùng worker chạy lần lượt mà, dùng chung được chứ?" Đúng vậy, miễn là không test nào làm hỏng tài khoản đó.
+
+Họ chuyển việc tạo tài khoản lên cấp worker: bốn worker, bốn lần tạo. Test về khoá tài khoản thì vẫn dùng tài khoản riêng, vì nó cố ý làm hỏng. Biết cái nào dùng chung được, cái nào không, là phần khó hơn cú pháp.
+
 ## 26.1. Fixture worker-scoped — chạy một lần cho cả worker
 
 Mọi fixture ở Chương 16 (`loggedInPage`) là **test-scoped**: chạy lại từ đầu cho **mỗi** test.
@@ -131,6 +139,30 @@ reporter riêng đáng làm khi cần: gửi kết quả tới hệ thống nộ
 ty), định dạng output đặc thù cho công cụ khác đọc, hoặc log gọn hơn cho terminal khi chạy dev
 hàng ngày (như `SimpleReporter` ở đây).
 
+## Góc chuyên sâu: viết reporter mà không làm hỏng kết quả
+
+Reporter chạy ở tiến trình chính, không phải trong worker. Vài điều rút ra từ đó:
+
+**`onTestEnd` được gọi cho mỗi lần thử.** Bật `retries: 2` thì một test có thể vào đây ba lần. `SimpleReporter` sẽ in ba dòng cho cùng một test. Muốn kết luận cuối cùng, dùng `test.outcome()` trong `onEnd`: nó trả `expected`, `unexpected`, `flaky` hoặc `skipped`.
+
+**`onEnd` được chờ, `onTestEnd` thì không.** Gửi kết quả đi đâu đó qua mạng thì gom lại và gửi một lần trong `onEnd`, có `await`:
+
+```js
+async onEnd(result) {
+  try {
+    await sendSummary({ status: result.status, failed: this.failed }); // hàm của bạn
+  } catch (err) {
+    console.error(`[SimpleReporter] không gửi được tóm tắt: ${err.message}`);
+  }
+}
+```
+
+`try/catch` ở đây là có chủ đích: hệ thống chat bị sập không phải là lý do để bộ test đỏ.
+
+**Đừng đưa bí mật vào báo cáo.** Thông báo lỗi có thể chứa token hoặc dữ liệu khách hàng. Trước khi gửi ra ngoài, chỉ chọn những trường cần thiết: tên test, trạng thái, thời gian, đường dẫn tới báo cáo.
+
+**Fixture có tham số.** Cú pháp `{ option: true }` cho phép đặt giá trị từ config, ví dụ `locale: ["vi", { option: true }]`. Nhờ vậy, cùng một bộ test chạy được cho nhiều cấu hình mà không phải chép code.
+
 ## Bài tập
 
 1. Chạy `npx playwright test ch26-custom-fixtures-nang-cao --workers=3`, xác nhận log của
@@ -142,6 +174,42 @@ hàng ngày (như `SimpleReporter` ở đây).
    trong fixture để đếm số lần `POST /api/test/create-user` được gọi, so sánh trước/sau.
 4. Viết thêm phương thức `onError` vào `SimpleReporter`, in ra một dòng riêng khi có lỗi ở cấp độ
    framework (không phải lỗi test thường) xảy ra.
+
+## Lời giải tham khảo
+
+**Bài 1.** Đúng 3 dòng `✓`.
+
+**Bài 2 và 4.** Thêm vào class `SimpleReporter`:
+
+```js
+onStdOut(chunk, test) {
+  const from = test ? test.title : "ngoài test";
+  process.stdout.write(`[SimpleReporter] [stdout: ${from}] ${chunk}`);
+}
+
+onError(error) {
+  console.log(`[SimpleReporter] LỖI FRAMEWORK: ${error.message ?? error.value}`);
+}
+```
+
+`console.log` trong test hiện ngay. Log của demo app thì chưa: Playwright mặc định bỏ qua stdout của `webServer`. Thêm `stdout: "pipe"` vào khối `webServer` trong config, bạn sẽ thấy dòng có nhãn `[WebServer]`, với `test` là `undefined` nên rơi vào nhánh "ngoài test".
+
+Thử `onError` bằng cách gọi một file không tồn tại, `npm test -- khong-co-file-nay`:
+
+```
+[SimpleReporter] LỖI FRAMEWORK: Error: No tests found.
+```
+
+**Bài 3.**
+
+> **Đính chính.** Với `--workers=3` và đúng 3 test chạy song song, mỗi worker chỉ chạy một test. Vì thế số lần tạo tài khoản là 3 ở **cả hai** trường hợp, không thấy khác biệt. Hãy so sánh với `--workers=1`.
+
+| | `--workers=1` | `--workers=3` |
+|---|---|---|
+| `{ scope: "worker" }` | **1 lần** | 3 lần |
+| Test-scoped | **3 lần** | 3 lần |
+
+Khi bỏ scope, nhớ chuyển khai báo kiểu của `workerAccount` từ `WorkerFixtures` sang `TestFixtures`, nếu không TypeScript sẽ báo lỗi.
 
 ## Lỗi thường gặp
 

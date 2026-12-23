@@ -1,5 +1,11 @@
 # Phụ lục C: Tài liệu tham khảo & cộng đồng
 
+## Câu chuyện: câu trả lời đúng của ba năm trước
+
+Hà tìm được một câu trả lời có 200 lượt tán thành, chép vào, và test chạy. Hai tuần sau, Dũng review và hỏi vì sao cô dùng `page.$()`. Vì câu trả lời ấy viết từ mấy năm trước, khi locator còn chưa ra đời.
+
+Từ đó cô có một thói quen: xem ngày của câu trả lời, rồi đối chiếu với tài liệu chính thức. Nguồn tham khảo tốt không phải nguồn trả lời nhanh nhất, mà là nguồn bạn kiểm chứng được. Phụ lục này xếp theo thứ tự ấy: tài liệu chính thức trước, cộng đồng sau.
+
 ## Tài liệu chính thức
 
 | Công cụ | Tài liệu |
@@ -39,6 +45,28 @@ và vai trò từng file:
    khai visual testing thật trong CI đa hệ điều hành.
 4. **Theo dõi sự phát triển của MCP** — giao thức còn mới, nhiều tool/agent hỗ trợ đang được thêm
    liên tục; kiến thức nền tảng ở Phần VI sẽ giúp bạn thích nghi nhanh với thay đổi.
+
+## Góc chuyên sâu: đọc tài liệu theo phiên bản
+
+Playwright ra bản mới khá đều, nên một trang tài liệu có thể nói về tính năng mà bản bạn đang cài chưa có.
+
+- Xem bản đang cài: `npx playwright --version`.
+- Trên playwright.dev có mục chọn phiên bản; trong trang API, mỗi hàm ghi "Added in: v1.xx".
+- Trước khi nâng cấp, đọc trang Release notes, tìm phần thay đổi không tương thích.
+- Nâng cấp ở một nhánh riêng: đổi phiên bản, cài lại trình duyệt, chạy cả bộ test, rồi mới merge. Test hình ảnh có thể đỏ vì trình duyệt mới vẽ chữ hơi khác.
+
+Dấu hiệu một bài viết đã cũ: dùng `page.$()`, `page.waitForSelector()` ở khắp nơi, hoặc `waitForNavigation()` sau mỗi cú bấm. Cách hiện nay là locator và `expect` tự thử lại.
+
+## Bài tập
+
+1. Tìm trong tài liệu chính thức xem hàm `getByRole` có từ phiên bản nào.
+2. Chọn một câu trả lời trên Stack Overflow về Playwright và đánh giá: còn dùng được không, vì sao?
+
+## Lời giải tham khảo
+
+**Bài 1.** Mở trang API của `Page` hoặc `Locator`, tìm `getByRole`: "Added in: v1.27". Nghĩa là mọi ví dụ viết trước bản đó đều không thể dùng cách tìm này, dù ngày nay nó là lựa chọn đầu tiên.
+
+**Bài 2.** Ba câu để tự hỏi: ngày trả lời là khi nào; có dùng hàm mà tài liệu hiện ghi là không khuyến khích không; người trả lời có giải thích **vì sao** hay chỉ đưa code. Câu trả lời cũ vẫn có giá trị nếu phần giải thích còn đúng, bạn chỉ cần viết lại bằng API hiện tại.
 
 ## Lời kết
 

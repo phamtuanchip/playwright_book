@@ -10,6 +10,14 @@
 > Ví dụ: `code/ch04-pqa-fqa-tqa/responsibility-matrix.md` — ma trận trách nhiệm RACI áp dụng 3 vai
 > trò vào từng hoạt động cụ thể của tính năng đăng nhập.
 
+## Câu chuyện: ba người, một dòng thông báo
+
+Màn hình đăng nhập hiện dòng "Email hoặc mật khẩu không đúng". Trong buổi demo, ba người nhìn cùng dòng chữ và nói ba chuyện khác nhau.
+
+Chị Mai hỏi: "Người quên mật khẩu đọc xong thì biết làm gì tiếp?" Chị Ngân hỏi: "Email không tồn tại có hiện đúng câu này không, hay lộ ra là chưa đăng ký?" Còn Hà, đang mở máy, hỏi: "Phần tử này có `role="alert"` không, để em bắt nó trong test?"
+
+Cả ba câu đều đúng và không câu nào thay được câu nào. Công ty của họ không có ba chức danh riêng, nhưng vẫn cần đủ ba kiểu câu hỏi ấy. Chương này đặt tên cho từng kiểu.
+
 ## 4.1. Ba vai trò, ba trọng tâm khác nhau
 
 Ba thuật ngữ PQA, FQA, TQA không phải lúc nào cũng dùng thống nhất giữa các công ty (có nơi gọi
@@ -81,6 +89,20 @@ Playwright.
 hiểu đủ về nghiệp vụ để viết test case đúng (như FQA), và đủ kỹ năng lập trình để tự động hoá
 chúng (như TQA). Chương 5 sẽ định nghĩa rõ vai trò này.
 
+## Góc chuyên sâu: lỗ hổng nằm ở chỗ giao nhau
+
+Chia vai rõ ràng giúp biết ai làm gì, nhưng cũng tạo ra vùng không ai nhận. Vài chỗ hay bị bỏ trống:
+
+| Khoảng trống | Vì sao không ai nhận | Cách lấp |
+|---|---|---|
+| Test tự động pass nhưng kiểm sai yêu cầu | FQA không đọc code, TQA không đọc lại yêu cầu | FQA review tên test và assertion, không cần review cú pháp |
+| Test đỏ nhiều ngày | Dev nghĩ là flaky, QA nghĩ là bug của dev | Mỗi test đỏ có một người nhận trong ngày |
+| Khả năng tiếp cận (accessibility) | PQA nghĩ là kỹ thuật, TQA nghĩ là thiết kế | Ghi thẳng vào tiêu chí nghiệm thu |
+
+Trong ma trận RACI, chữ đáng chú ý là **A** (người chịu trách nhiệm cuối cùng): mỗi hoạt động chỉ nên có **một** người. Hai người cùng chịu trách nhiệm thường có nghĩa là không ai cả. Ma trận mẫu của chương chỉ dùng R và C cho gọn; khi áp dụng cho team mình, bạn hãy thêm A.
+
+Ngoài ra, việc QA giữ "quyền chặn release" một mình là dấu hiệu nên bàn lại. QA cung cấp thông tin về rủi ro; quyết định phát hành nên thuộc về người chịu trách nhiệm sản phẩm, như dòng cuối của ma trận.
+
 ## Bài tập
 
 1. Với bộ test case ở Chương 1 (`code/ch01-sdlc/test-case-list-login.md`), chọn 3 test case bất
@@ -90,6 +112,20 @@ chúng (như TQA). Chương 5 sẽ định nghĩa rõ vai trò này.
    người đó cần dành bao nhiêu % thời gian cho công việc kiểu PQA, FQA, TQA?
 3. Tìm một tin tuyển dụng "QA Engineer" hoặc "Automation Tester" thực tế (trên LinkedIn/ TopCV...),
    đối chiếu mô tả công việc với 3 vai trò ở chương này — vị trí đó nghiêng về vai trò nào nhất?
+
+## Lời giải tham khảo
+
+**Bài 1.** PQA luôn là người review trải nghiệm của thông báo, dù ai viết hay chạy test:
+
+| Test case | FQA viết | TQA tự động hoá | Câu hỏi của PQA |
+|---|---|---|---|
+| TC-02 | Sai mật khẩu, vẫn ở `/login`, đúng câu báo lỗi | Assert URL và nội dung lỗi | Có lối đi tiếp (quên mật khẩu) không? |
+| TC-04 | Trống email, báo "Email là bắt buộc" | Assert lỗi nằm dưới đúng ô | Lỗi hiện lúc bấm nút hay ngay khi rời ô? |
+| TC-07 | Sai 5 lần thì khoá | Seed trạng thái rồi sai thêm 1 lần | "Thử lại sau 15 phút" có đủ cho người đang vội không? |
+
+**Bài 2.** Một điểm xuất phát hợp lý cho người QA duy nhất, tính năng còn thay đổi nhiều: khoảng 20% PQA, 50% FQA, 30% TQA. Khi sản phẩm ổn định, chuyển dần sang TQA vì regression lặp lại nhiều hơn. Đây là ước lượng để bắt đầu bàn, không phải chuẩn ngành. Nếu TQA là 0% thì khối lượng test tay sẽ tăng mãi theo số tính năng.
+
+**Bài 3.** Đếm động từ trong tin tuyển dụng. "Viết test case, thực thi, báo lỗi" nghiêng về FQA. "Xây framework, CI/CD, Playwright" nghiêng về TQA. "Làm việc với product, phân tích yêu cầu" nghiêng về PQA. Tin có đủ cả ba thường là vị trí Automation QA Engineer ở công ty nhỏ; khi phỏng vấn hãy hỏi tỉ lệ thời gian thực tế.
 
 ## Lỗi thường gặp
 
