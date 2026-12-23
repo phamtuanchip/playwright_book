@@ -3,8 +3,8 @@
 // INTEGRATION TEST: gọi calculateTotal() — hàm này bên trong PHỐI HỢP cả 3 hàm
 // calculateSubtotal + applyDiscount + formatCurrencyVND với nhau. Test này xác
 // minh 3 hàm đó ăn khớp đúng khi ghép lại, điều mà unit-test.js (test riêng
-// từng hàm) không phát hiện được — ví dụ nếu applyDiscount đổi kiểu trả về từ
-// number sang string, từng unit test riêng vẫn pass nhưng calculateTotal sẽ vỡ.
+// từng hàm) không phát hiện được — ví dụ calculateTotal truyền nhầm subtotal
+// thay cho afterDiscount: mọi unit test vẫn pass nhưng tổng tiền sai.
 // Chạy: node integration-test.js
 
 const assert = require("node:assert");

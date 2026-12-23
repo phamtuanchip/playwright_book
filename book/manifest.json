@@ -7,7 +7,7 @@
       "title": "Phần I — Nền tảng QA trong SDLC",
       "chapters": [
         { "num": 1, "slug": "ch01-sdlc", "title": "SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm" },
-        { "num": 2, "slug": "ch02-loai-kiem-thu", "title": "Các loại kiểm thử: Manual vs Automation, Unit / Integration / E2E / Regression" },
+        { "num": 2, "slug": "ch02-loai-kiem-thu", "title": "Các loại kiểm thử: tầng, kỹ thuật, mục đích và bằng chứng nghiệm thu" },
         { "num": 3, "slug": "ch03-test-case-plan-bug", "title": "Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết" }
       ]
     },
