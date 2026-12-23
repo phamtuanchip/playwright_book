@@ -9,6 +9,14 @@
 Chương này không thêm test mới — tận dụng lại 31 test đã có ở `code/playwright-tests/` (đặc biệt
 hai lần fail thật ở Chương 11 và Chương 14) để minh hoạ cách debug đúng.
 
+## Câu chuyện: lỗi chỉ xảy ra trên CI
+
+Test đỏ trên CI, xanh trên máy Hà. Cô chạy lại 20 lần, vẫn xanh. Cô thêm `console.log`, đẩy lên, chờ 8 phút, đọc log, thêm nữa, lại chờ. Hết buổi sáng.
+
+Dũng đi ngang qua, hỏi: "Em mở trace chưa?" Hà tải file từ CI về, mở ra và kéo thanh thời gian. Ở giây thứ ba, một thanh thông báo cookie trượt lên che nút Đăng nhập. Trên máy cô, thông báo đó đã bị tắt từ lâu nên cô không bao giờ thấy.
+
+Bốn giờ đoán mò, bốn mươi giây nhìn. Chương này nói về cách nhìn trước khi đoán.
+
 ## 17.1. Trace Viewer — "hộp đen" ghi lại mọi thứ đã xảy ra
 
 **Trace** là một bản ghi đầy đủ những gì xảy ra trong lúc chạy test: từng action, ảnh chụp màn hình
@@ -108,6 +116,25 @@ những dòng thừa (như `.click()` trước `.fill()` — không cần thiế
 input). Luôn **đọc lại và tinh gọn** code từ `codegen`, áp dụng các nguyên tắc đã học ở Chương 6 và
 11, trước khi coi nó là test hoàn chỉnh.
 
+## Góc chuyên sâu: quy trình năm phút cho một test đỏ
+
+Đi theo thứ tự này sẽ loại được phần lớn nguyên nhân trước khi phải đọc code:
+
+1. **Đọc cả thông báo lỗi**, gồm phần `Call log`. Nó cho biết Playwright đang chờ điều kiện nào: "waiting for element to be visible" khác hẳn "element intercepts pointer events".
+2. **Mở trace ở bước đỏ**, xem ảnh trước và sau. Trang có đúng là trang bạn nghĩ không?
+3. **Tab Network**: request có gửi không, trả về gì?
+4. **Tab Console**: có lỗi JavaScript không?
+5. **Chạy riêng test đó.** Xanh khi chạy một mình mà đỏ khi chạy chung là vấn đề dữ liệu dùng chung (Chương 23).
+
+Để tìm test không ổn định, đừng chạy lại bằng tay. Dùng cờ có sẵn:
+
+```bash
+npx playwright test ch14 --repeat-each=20   # chạy mỗi test 20 lần
+npx playwright test --last-failed           # chỉ chạy lại test vừa đỏ
+```
+
+Một lưu ý bảo mật: trace chứa ảnh màn hình, cookie, header và nội dung request. Trace chạy trên hệ thống thật có thể chứa phiên đăng nhập còn hiệu lực. Coi nó như mật khẩu: không đính vào issue công khai, và đặt thời hạn xoá cho artifact.
+
 ## Bài tập
 
 1. Chạy `npm run test:trace` trong `code/playwright-tests/`, sau đó `npm run show-trace` với một
@@ -119,6 +146,16 @@ input). Luôn **đọc lại và tinh gọn** code từ `codegen`, áp dụng c�
 4. Chạy `npx playwright codegen http://localhost:3000/login` (yêu cầu demo app đang chạy —
    `cd code/demo-app && npm start` ở terminal khác), thử đăng nhập tay, so sánh code sinh ra với
    `pages/LoginPage.ts`.
+
+## Lời giải tham khảo
+
+**Bài 1.** Mỗi test có một thư mục riêng trong `test-results/`. Với một test đăng nhập, tab Network phải có `POST /api/login`; bấm vào để xem dữ liệu gửi đi và nhận về. Nếu thư mục trống, bạn đã chạy `npm test` (chỉ ghi trace khi chạy lại) thay vì `npm run test:trace`.
+
+**Bài 2.** Với phần lớn ô trên trang Hồ sơ, công cụ gợi ý `getByRole("textbox", { name: "Tên hiển thị" })` còn `ProfilePage.ts` dùng `getByLabel`. Cả hai đều tốt vì đều dựa vào nhãn. Bản theo role chặt hơn: nó đỏ nếu ô nhập bị đổi thành loại phần tử khác.
+
+**Bài 3.** Trước khi lưu, `#avatar-filename` là "Chưa có ảnh". Chọn file xong, đừng vội kết luận: chỉ khi server nhận file và trang được tải lại thì tên file mới chắc chắn đến từ dữ liệu đã lưu. Khi đi từng bước, hãy để ý chính xác chữ đổi ở bước nào.
+
+**Bài 4.** Bản sinh tự động thừa các `.click()` trước `.fill()`, không có assertion, và viết thẳng tài khoản vào từng dòng. `LoginPage.ts` nhận email và mật khẩu làm tham số, nên một hàm dùng được cho cả trường hợp đúng lẫn sai.
 
 ## Lỗi thường gặp
 

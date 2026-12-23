@@ -9,6 +9,14 @@
 > Code mẫu: `code/playwright-tests/fixtures.ts` (fixture `loggedInPage`) +
 > `tests/ch16-fixtures-co-ban.spec.ts`.
 
+## Câu chuyện: đăng nhập để xem trang đăng nhập
+
+Hà xem báo cáo thời gian và thấy một điều lạ: test "trang đăng nhập hiện đúng tiêu đề" mất gần một giây, trong khi nó chỉ đọc một dòng chữ. Hoá ra test này nằm chung `describe` với các test khác, nên `beforeEach` đăng nhập xong, rồi test lại phải mở trang đăng nhập.
+
+Cô tách nhóm, rồi lại phải chép `beforeEach` sang nhóm mới. Tách nữa, chép nữa.
+
+"Sao test không tự nói nó cần gì?" Phúc hỏi, vì cậu quen với cách component khai báo tham số. Đúng là có cách như vậy. Test ghi `loggedInPage` ở tham số thì được đăng nhập sẵn, không ghi thì thôi.
+
 ## 16.1. Fixture khác hook như thế nào?
 
 Chương 12 dùng `test.beforeEach` để đăng nhập trước mỗi test — **mọi** test trong `describe` đó đều
@@ -97,6 +105,25 @@ test("trang login hiển thị đúng tiêu đề (không cần fixture đăng n
 Vì `base.extend()` chỉ **thêm** fixture mới, không xoá fixture gốc — `page`, `request`, `context`
 vẫn dùng được nguyên vẹn trong file đã import `test` từ `../fixtures`.
 
+## Góc chuyên sâu: đồ thị phụ thuộc và cái bẫy "đã bấm" khác "đã xong"
+
+Playwright đọc tên tham số để biết fixture nào cần fixture nào, rồi dựng theo thứ tự đó và dọn theo thứ tự **ngược lại**:
+
+```mermaid
+flowchart LR
+    context --> page
+    page --> loggedInPage
+    request --> loggedInPage
+    loggedInPage --> profilePage
+    profilePage --> T["test của bạn"]
+```
+
+Dọn ngược giúp fixture phía sau luôn còn dùng được fixture phía trước trong lúc dọn. Fixture không ai xin thì không chạy. Ngoại lệ là `{ auto: true }`, luôn chạy cho mọi test; hợp với việc như thu log, không hợp với đăng nhập.
+
+**Cái bẫy trong `loggedInPage`.** Fixture gọi `loginPage.login(...)`, và hàm này kết thúc ngay khi **bấm** nút. Lúc đó server có thể chưa trả lời. Test nào bắt đầu bằng `await expect(page).toHaveURL("/dashboard")` thì không sao, vì assertion chờ giúp. Nhưng test nào gọi ngay `page.goto("/profile")` có thể cắt ngang request đăng nhập và bị đẩy về `/login`, lúc được lúc không.
+
+Quy tắc: fixture chỉ nên gọi `use()` khi trạng thái nó hứa đã **thật sự có**. Lời giải bài 3 bên dưới làm đúng điều đó.
+
 ## Bài tập
 
 1. Chạy `npm test`, xác nhận toàn bộ 31 test pass.
@@ -108,6 +135,32 @@ vẫn dùng được nguyên vẹn trong file đã import `test` từ `../fixtur
    trong object tham số đầu của hàm fixture).
 4. Refactor `ch12-cau-truc-test.spec.ts` (giữ nguyên hành vi) để dùng fixture `loggedInPage` thay
    cho `test.beforeEach` — so sánh độ dài code trước/sau.
+
+## Lời giải tham khảo
+
+**Bài 1.** Chạy các file từ ch08 tới ch16 cho 31 test pass.
+
+**Bài 2.**
+
+> **Đính chính.** Phần setup chạy **2 lần**, không phải 3: mỗi test dùng `loggedInPage` chạy một lần, test thứ ba không khai báo nên không chạy.
+
+Thứ tự log là: trước `use`, (test A), sau `use`, trước `use`, (test B), sau `use`, (test C không có log nào).
+
+**Bài 3.** Bản chạy được trong repo, viết thành file riêng để `fixtures.ts` của chương giữ nguyên:
+
+{{code:code/playwright-tests/solutions/ch16-fixture-profile.spec.ts}}
+
+**Bài 4.** Đổi dòng import sang `../fixtures`, xoá cả khối `beforeEach`, và thay `{ page }` bằng `{ loggedInPage }`:
+
+```ts
+import { test, expect } from "../fixtures";
+
+test("hiển thị đúng tên người dùng trên Dashboard", async ({ loggedInPage }) => {
+  await expect(loggedInPage.locator("#username")).toHaveText("demo@example.com");
+});
+```
+
+File ngắn đi khoảng mười dòng. Lợi ích lớn hơn là phần đăng nhập giờ chỉ nằm ở một nơi, dùng chung cho mọi file.
 
 ## Lỗi thường gặp
 

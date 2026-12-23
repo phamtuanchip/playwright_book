@@ -11,6 +11,14 @@
 > đăng nhập đã dùng ở Chương 1–2, để thấy rõ 3 tài liệu (test plan → test case → bug report) khớp
 > với nhau như thế nào trong một luồng làm việc thực tế.
 
+## Câu chuyện: bug report một dòng
+
+Hà gửi bug report đầu tiên của mình lúc 5 giờ chiều: "Khoá tài khoản không chạy." Sáng hôm sau có ba câu hỏi chờ cô. Dũng hỏi tài khoản nào. Phúc hỏi trên trình duyệt nào. Chị Mai hỏi có cần hoãn release không.
+
+Hà viết lại. Lần này cô ghi đủ từng bước, ghi rằng ở lần thử thứ 6 với mật khẩu **đúng** thì hệ thống vẫn cho vào, và dán log sáu request. Dũng đọc xong, mở đúng file, 20 phút sau có bản sửa. Không ai phải hỏi thêm câu nào.
+
+"Bug report tốt là bug report không cần có em ở đó," chị Ngân nói. Test case và test plan cũng theo nguyên tắc ấy: viết cho người đọc không ngồi cạnh bạn.
+
 ## 3.1. Mối quan hệ giữa Test Plan, Test Case, và Bug Report
 
 ```mermaid
@@ -92,6 +100,26 @@ Playwright (Chương 22, phần seed dữ liệu tài khoản đã sai N lần) 
 — để bug BUG-142 **không bao giờ tái xuất hiện mà không ai biết** (đây chính là quy trình
 regression testing đã học ở Chương 2).
 
+## Góc chuyên sâu: chọn test case có phương pháp
+
+"Nghĩ ra case biên" nghe như năng khiếu, nhưng có kỹ thuật để làm việc này đều tay. Ba kỹ thuật dùng nhiều nhất, áp vào quy tắc "sai 5 lần thì khoá":
+
+**Phân vùng tương đương.** Chia đầu vào thành các nhóm mà hệ thống xử lý như nhau, mỗi nhóm thử một đại diện. Email có ba nhóm: rỗng, sai định dạng, đúng định dạng. Đó chính là TC-04, TC-06 và TC-01.
+
+**Giá trị biên.** Lỗi hay nằm ngay ở ranh giới, vì người viết code dễ nhầm `>` với `>=`. Ngưỡng là 5 thì phải thử 4 và 5, không phải 1 và 100.
+
+**Bảng quyết định.** Khi nhiều điều kiện kết hợp, liệt kê tổ hợp để không sót:
+
+| Số lần đã sai | Mật khẩu lần này | Kết quả đúng |
+|---|---|---|
+| Dưới 4 | Đúng | Vào được, bộ đếm về 0 |
+| Dưới 4 | Sai | Báo lỗi, bộ đếm tăng 1 |
+| 4 | Đúng | Vào được, bộ đếm về 0 |
+| 4 | Sai | Khoá |
+| Đang khoá | Đúng | **Vẫn từ chối** |
+
+Dòng cuối là chỗ BUG-142 lọt qua. TC-07 chỉ dừng ở "hiện thông báo khoá", chưa ai viết case "đang khoá mà nhập đúng". Bảng quyết định buộc bạn phải điền ô đó.
+
 ## Bài tập
 
 1. Đọc `code/ch03-test-case-plan-bug/bug-report-example.md`. Giả sử bạn là dev, chỉ dựa vào bug
@@ -102,6 +130,31 @@ regression testing đã học ở Chương 2).
    Mục tiêu + Phạm vi + Tiêu chí Pass/Fail).
 4. Chọn 2 test case bất kỳ trong `code/ch01-sdlc/test-case-list-login.md`, đánh giá xem "Kết quả
    mong đợi" của chúng đã đủ cụ thể (đo lường được) chưa — nếu chưa, viết lại cho rõ hơn.
+
+## Lời giải tham khảo
+
+**Bài 1.** Tái hiện được: có URL, tài khoản, số lần thử, kết quả mong đợi và log. Vài thứ còn thiếu mà một dev kỹ tính sẽ hỏi: tài khoản đã có lần sai nào trước đó chưa (bộ đếm bắt đầu từ 0?), múi giờ của log, và lỗi xảy ra mọi lần hay thỉnh thoảng.
+
+**Bài 2.** Một mẫu ngắn, đủ các phần:
+
+```
+Tiêu đề: Đổi quốc gia trong Hồ sơ xong tải lại trang thì về giá trị cũ
+Test case liên quan: HS-03
+Severity: Trung bình   Priority: Cao (đang chuẩn bị release)
+Môi trường: Staging, Firefox, build #510
+Bước tái hiện: 1) Đăng nhập  2) Mở /profile  3) Chọn "Hoa Kỳ", bấm Lưu  4) Tải lại trang
+Mong đợi: ô Quốc gia hiện "Hoa Kỳ"
+Thực tế: ô Quốc gia hiện "Việt Nam", dù bước 3 có báo "Đã lưu"
+Bằng chứng: request POST /api/profile trả 200 nhưng body không có trường country
+```
+
+**Bài 3.** Test plan rút gọn cho giỏ hàng:
+
+- **Mục tiêu:** khách thêm, sửa, xoá món và luôn thấy tổng tiền đúng.
+- **Phạm vi:** có thêm, sửa số lượng, xoá, hết hàng. Không gồm cổng thanh toán và mã giảm giá.
+- **Tiêu chí pass:** GH-01 tới GH-05 đều pass, không còn bug mức Cao. **Fail:** có bất kỳ trường hợp nào tổng tiền sai.
+
+**Bài 4.** TC-01 ghi "hiển thị tên người dùng ở góc phải": chưa đo được, vì không nói tên nào. Demo app hiện email, nên viết lại: "URL là `/dashboard`, trang hiện `Xin chào, demo@example.com`". TC-09 ghi "hành vi giống hệt TC-01": người đọc phải mở case khác mới hiểu. Viết lại: "Nhấn Enter ở ô mật khẩu, URL chuyển thành `/dashboard`".
 
 ## Lỗi thường gặp
 

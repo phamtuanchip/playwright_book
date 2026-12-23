@@ -9,6 +9,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch24-cross-browser-mobile.spec.ts` — 2 test, chạy thật
 > trên cả 4 project (chromium, firefox, webkit, mobile-chrome) = 8 lần chạy, đã xác nhận pass.
 
+## Câu chuyện: chỉ hỏng trên iPhone của khách
+
+"Bên anh không đặt hàng được, mà em thử trên máy em thì được." Khách dùng iPhone. Cả team dùng Chrome trên máy tính.
+
+Phúc mượn điện thoại của chị Mai và thấy ngay: nút Tiếp tục nằm ngoài mép màn hình. Lỗi đã ở đó ba tuần. Có 200 test tự động, và tất cả đều chạy trên cửa sổ rộng 1280 pixel.
+
+Hà không bật cả 200 test cho mọi trình duyệt, vì CI sẽ mất cả giờ. Cô chọn hai luồng quan trọng nhất và chạy chúng trên bốn cấu hình. Lần sau, lỗi như vậy sẽ bị bắt trước khi tới tay khách.
+
 ## 24.1. Cài thêm Firefox và WebKit
 
 Từ Chương 8, project chỉ cài Chromium. Để test cross-browser thật (không phải nói suông), cần cài
@@ -89,6 +97,24 @@ báo `isMobile: true` trong device descriptor hay không (`devices["Pixel 7"]` c
 Chrome"]` không) — cho phép viết logic khác nhau cho mobile ngay trong cùng một test, không cần
 file riêng.
 
+## Góc chuyên sâu: `isMobile` thật ra bật những gì?
+
+Bộ mô tả thiết bị là một object bình thường, bạn in ra xem được: `console.log(devices["iPhone 15"])`. Các trường chính:
+
+| Trường | Tác dụng |
+|---|---|
+| `viewport` | Kích thước vùng hiển thị |
+| `userAgent` | Chuỗi định danh gửi lên server |
+| `deviceScaleFactor` | Mật độ điểm ảnh, ảnh hưởng ảnh nét hay mờ |
+| `hasTouch` | Có sự kiện chạm, cho phép `locator.tap()` |
+| `isMobile` | Trình duyệt tôn trọng thẻ `<meta name="viewport">` như trên điện thoại |
+
+`isMobile` **không** có nghĩa là "màn hình nhỏ". Máy tính bảng cũng bật cờ này. Muốn rẽ nhánh theo bố cục, hãy dựa vào chiều rộng, vì chính CSS cũng dựa vào chiều rộng.
+
+Firefox không hỗ trợ `isMobile`, nên cấu hình di động chỉ dùng với Chromium và WebKit.
+
+**Giới hạn của giả lập.** Những thứ sau chỉ lộ ra trên máy thật hoặc dịch vụ thiết bị đám mây: bàn phím ảo che ô nhập, thanh địa chỉ co giãn làm đổi chiều cao, cử chỉ vuốt, hiệu năng của máy yếu, và khác biệt giữa WebKit do Playwright đóng gói với Safari thật. Một cách chia hợp lý: giả lập cho mỗi pull request, thiết bị thật trước mỗi release.
+
 ## Bài tập
 
 1. Chạy `npm test`, xác nhận 52 test pass — trong đó đúng 8 test (2 × 4 project) thuộc
@@ -99,6 +125,22 @@ file riêng.
    khác nhưng cùng logic `isMobile`).
 4. Thêm một project mới `tablet` dùng `devices["iPad Pro 11"]`, viết test riêng kiểm tra viewport
    tablet không kích hoạt nhánh `isMobile` (vì iPad thường không đặt `isMobile: true`).
+
+## Lời giải tham khảo
+
+**Bài 1.** `npm test -- ch24` chạy 8 test ở bốn project của chương. Repo hiện có thêm project `solutions`, cũng có file tên bắt đầu bằng `ch24`, nên bạn sẽ thấy thêm 4 test nữa.
+
+**Bài 2.** Chỉ 2 test, đều trên WebKit. Lần đầu có thể chậm vì phải khởi động engine.
+
+**Bài 3 và 4.**
+
+> **Đính chính.** Đề bài 4 nói iPad thường không đặt `isMobile: true`. Bộ mô tả của Playwright thì **có**: `devices["iPad Pro 11"].isMobile` là `true`. Nếu dùng nguyên test của chương với project `tablet`, nhánh `isMobile` vẫn chạy và phép so sánh nhỏ hơn 500 sẽ đỏ, vì iPad rộng 834 pixel.
+
+File chạy được trong repo, gồm cả phần chứng minh điều trên:
+
+{{code:code/playwright-tests/solutions/ch24-thiet-bi.spec.ts}}
+
+Nếu đổi hẳn project `mobile-chrome` sang iPhone 15, nhớ rằng iPhone 15 dùng WebKit theo mặc định. Project vẫn pass, nhưng cái tên `mobile-chrome` khi ấy là sai; hãy đổi thành `mobile-safari`.
 
 ## Lỗi thường gặp
 

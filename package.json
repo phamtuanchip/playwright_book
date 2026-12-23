@@ -7,7 +7,8 @@
     "build": "node tools/build.js",
     "build:pdf": "node tools/build-pdf.js",
     "build:all": "node tools/build.js && node tools/build-pdf.js",
-    "test": "node --test tools/book.test.js"
+    "test": "node --test tools/book.test.js",
+    "check:ui": "node tools/check-ui.js"
   },
   "keywords": [],
   "author": "",

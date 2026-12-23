@@ -11,6 +11,14 @@
 > `tests/ch30-case-study.spec.ts` (5 test case, CS-01 → CS-05) — tự động hoá đầy đủ một tính
 > năng mới ("Quên mật khẩu") vừa được thêm vào `demo-app` cho chính chương này.
 
+## Câu chuyện: tính năng cuối cùng của mùa
+
+Chị Mai đưa ra một yêu cầu ngắn: "Khách quên mật khẩu thì phải tự lấy lại được." Một năm trước, câu đó sẽ đi thẳng tới Dũng, rồi hai tuần sau mới tới tay Hà.
+
+Lần này cả nhóm ngồi lại 20 phút. Hà hỏi: "Email không tồn tại thì báo gì?" Chị Ngân bổ sung: "Báo y hệt, để không ai dò được ai có tài khoản." Test case thứ hai ra đời trước cả dòng code đầu tiên.
+
+Dũng làm API, Phúc làm màn hình, công cụ MCP sinh khung nháp, Hà hoàn thiện. Rồi một test hình ảnh cũ bỗng đỏ, đúng lúc không ai ngờ. Chương cuối kể lại trọn vẹn đường đi đó, và mọi bước bạn đều đã học.
+
 ## 30.1. Bài toán: thêm tính năng "Quên mật khẩu"
 
 Demo app (từ Chương 9) chưa có tính năng quên mật khẩu. Chương này đóng vai một task thực tế: viết
@@ -130,6 +138,30 @@ flowchart TD
 bước 8 (quyết định một khác biệt visual là bug hay thay đổi có chủ đích). AI/MCP hỗ trợ tăng tốc
 các bước lặp lại (bước 3), không thay thế phán đoán của con người ở các bước quyết định.
 
+## Góc chuyên sâu: CS-02 xanh, vậy đã an toàn chưa?
+
+CS-02 kiểm hai trường hợp nhận **cùng một thông báo**. Đó là điều cần, nhưng chưa đủ. Kẻ dò tài khoản còn nhìn được những thứ khác:
+
+| Kênh rò rỉ | Ví dụ | Cách kiểm |
+|---|---|---|
+| Nội dung | Hai câu thông báo khác nhau | CS-01 và CS-02 |
+| Mã trạng thái, độ dài response | 200 và 404 | Test API so sánh hai response |
+| Thời gian | Email có thật chậm hơn vì phải gửi thư | Đo nhiều lần, so trung vị; cách chữa là đưa việc gửi thư vào hàng đợi |
+| Tính năng khác | Form đăng ký báo "email đã tồn tại" | Rà cả hệ thống, không chỉ một màn hình |
+
+Dòng thứ hai viết được ngay với kiến thức Chương 20:
+
+```ts
+const known = await request.post("/api/forgot-password", { data: { email: "demo@example.com" } });
+const unknown = await request.post("/api/forgot-password", { data: { email: "khong-ton-tai@example.com" } });
+expect(unknown.status()).toBe(known.status());
+expect(await unknown.json()).toEqual(await known.json());
+```
+
+Tính năng trong demo app cũng dừng ở màn hình thông báo, không gửi thư thật. Một bản hoàn chỉnh còn phải kiểm: liên kết chỉ dùng được một lần, hết hạn sau một thời gian ngắn, đổi mật khẩu xong thì các phiên cũ bị đăng xuất, và có giới hạn số lần yêu cầu.
+
+Bài học chung: test xanh trả lời đúng câu hỏi bạn đã hỏi. Phần việc của QA là tiếp tục hỏi thêm.
+
 ## Bài tập tổng hợp (áp dụng lại từ Chương 1 đến 30)
 
 1. Chạy toàn bộ `npm test` trong `code/playwright-tests/`, xác nhận 63/63 pass.
@@ -140,6 +172,48 @@ các bước lặp lại (bước 3), không thay thế phán đoán của con n
    theo đúng quy trình ở mục 30.5 để xử lý.
 4. Nhìn lại sơ đồ ở mục 30.6 — với dự án thật bạn đang làm (nếu có), vẽ lại sơ đồ tương tự, đánh
    dấu bước nào bạn đã có, bước nào chưa có.
+
+## Lời giải tham khảo
+
+**Bài 1.**
+
+> **Đính chính.** Con số 63 đúng tại thời điểm viết chương. Hiện repo có thêm project `solutions` gồm 19 test lời giải, nên `npm test` báo **82**. Muốn thấy đúng 63: `npx playwright test --project=chromium --project=firefox --project=webkit --project=mobile-chrome`.
+
+**Bài 2.** Lời giải mẫu cho "đổi mật khẩu khi đã đăng nhập", bắt đầu từ test case:
+
+| ID | Trường hợp | Kết quả mong đợi |
+|---|---|---|
+| DMK-01 | Mật khẩu cũ đúng, mật khẩu mới hợp lệ | Báo "Đã đổi mật khẩu"; đăng xuất, vào lại bằng mật khẩu **mới** được |
+| DMK-02 | Như trên, rồi thử mật khẩu **cũ** | Bị từ chối |
+| DMK-03 | Mật khẩu cũ sai | Báo lỗi; mật khẩu không đổi |
+| DMK-04 | Hai ô mật khẩu mới khác nhau | Báo lỗi dưới ô thứ hai, không gửi request |
+| DMK-05 | Chưa đăng nhập mà mở trang | Về `/login?redirect=...` |
+
+Test cho DMK-01 và DMK-02, sau khi bạn đã thêm trang và `ChangePasswordPage`:
+
+```ts
+test("DMK-01, DMK-02: mật khẩu mới dùng được, mật khẩu cũ thì không", async ({ page, request }) => {
+  const email = "doi-mat-khau@example.com"; // tài khoản riêng, không đụng demo@example.com
+  await request.post("/api/test/create-user", { data: { email, password: "MatKhauCu1!" } });
+  await page.request.post("/api/login", { data: { email, password: "MatKhauCu1!" } });
+
+  const changePassword = new ChangePasswordPage(page);
+  await changePassword.goto();
+  await changePassword.change("MatKhauCu1!", "MatKhauMoi2!");
+  await expect(changePassword.success).toHaveText("Đã đổi mật khẩu");
+
+  const old = await request.post("/api/login", { data: { email, password: "MatKhauCu1!" } });
+  expect((await old.json()).ok).toBe(false);
+  const fresh = await request.post("/api/login", { data: { email, password: "MatKhauMoi2!" } });
+  expect((await fresh.json()).ok).toBe(true);
+});
+```
+
+Đây là khung để bạn hoàn thiện, chưa chạy được khi demo app chưa có trang này. DMK-02 là case hay bị quên nhất: thông báo thành công không chứng minh mật khẩu đã đổi.
+
+**Bài 3.** Nếu bạn thêm liên kết vào trang đăng nhập, `ch21` sẽ đỏ. Mở ảnh diff, xác nhận chỉ có phần mình cố ý thay đổi, rồi mới cập nhật baseline. Nếu chỉ thêm trang mới, `ch21` phải xanh; đỏ thì bạn đã vô tình làm ảnh hưởng trang đăng nhập.
+
+**Bài 4.** Một cách đánh dấu đơn giản: ghi cạnh mỗi bước "có", "có nhưng làm tay" hoặc "chưa". Rồi chọn **một** bước "chưa" gần đầu sơ đồ nhất để làm trước. Với nhiều team, đó là viết test case trước khi code, việc không cần cài thêm công cụ nào.
 
 ## Tóm tắt toàn sách
 

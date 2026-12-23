@@ -13,6 +13,14 @@
 > Code mẫu: `code/ch02-loai-kiem-thu/` — module tính tiền giỏ hàng, có unit test và integration
 > test chạy bằng `node`, không cần cài thêm gì.
 
+## Câu chuyện: "Test rồi" nghĩa là gì?
+
+Chiều thứ năm, tổng tiền trên đơn hàng bị sai. Dũng nói phần của anh đã test rồi. Phúc, người viết giao diện, cũng nói đã test rồi. Hà mở kết quả của cả hai ra xem, và cả hai đều nói thật.
+
+Dũng có unit test cho từng hàm: cộng tiền, giảm giá, định dạng số. Phúc đã bấm thử nút Đặt hàng và thấy đơn được tạo. Lỗi nằm ở đúng chỗ không ai nhìn: hàm ghép các bước lại truyền nhầm số tiền chưa giảm.
+
+Chị Ngân, trưởng nhóm QA, viết lên bảng một câu: "Đừng hỏi đã test chưa. Hỏi: test ở tầng nào, để tìm loại lỗi nào, và bằng chứng đâu?" Chương này là câu trả lời đầy đủ cho câu hỏi đó, và bài tập 2 cho bạn tự tay tạo ra đúng lỗi trên.
+
 ## 2.1. Một tình huống, nhiều loại test
 
 Một cửa hàng online giả lập có chức năng **đặt hàng**. Khách mua 2 áo giá 150.000 đ và 1 mũ giá
@@ -371,6 +379,22 @@ Bạn có thể dùng Playwright kiểm vài quy tắc quyền, nhưng đó chư
 test là xong, dùng
 [checklist ở Phụ lục A](https://phamtuanchip.github.io/playwright_book/part7-appendix/appendix-a-best-practices.html).
 
+## Góc chuyên sâu: test pass nhưng có bắt được lỗi không?
+
+Độ phủ dòng code (coverage) cho biết dòng nào **đã chạy**, không cho biết kết quả của dòng đó **đã được kiểm**. Một test gọi hàm rồi không assert gì vẫn cho coverage 100%.
+
+Bài tập 2 dạy một kỹ thuật tốt hơn mà không gọi tên: bạn cố ý làm hỏng code rồi xem test có báo đỏ không. Làm việc này có hệ thống gọi là **mutation testing**. Mỗi thay đổi nhỏ là một "đột biến"; test để đột biến sống sót nghĩa là có lỗ hổng.
+
+| Đột biến trong `cart.js` | Unit test | Integration test |
+|---|---|---|
+| `calculateTotal` dùng `subtotal` thay cho `afterDiscount` | Vẫn pass | **Báo lỗi** |
+| `applyDiscount` cộng thay vì trừ | **Báo lỗi** | **Báo lỗi** |
+| Bỏ kiểm tra `discountPercent > 100` | **Báo lỗi** | Vẫn pass |
+
+Không cột nào bắt được cả ba. Đó là lý do thật sự để có nhiều tầng test, chứ không phải vì hình kim tự tháp trông đẹp.
+
+Có công cụ tự động cho việc này (với JavaScript là Stryker), nhưng làm tay cũng đủ dùng: trước khi tin một test mới, hãy phá code một lần và nhìn nó đỏ.
+
 ## Bài tập
 
 1. Trong `code/ch02-loai-kiem-thu/`, chạy `node unit-test.js` rồi `node integration-test.js`. Kết quả
@@ -387,6 +411,35 @@ test là xong, dùng
 
 **Gợi ý bài 3:** (a) integration, qua API, functional; (b) acceptance, thường làm tay, nghiệm thu nghiệp
 vụ; (c) confirmation, ở tầng nào tuỳ bước tái hiện.
+
+## Lời giải tham khảo
+
+**Bài 1.** Dòng cuối của hai file lần lượt là `Unit test: 5/5 passed` và `Integration test: 2/2 passed`.
+
+**Bài 2.** Unit test gọi riêng `calculateSubtotal`, `applyDiscount`, `formatCurrencyVND`; không hàm nào trong ba hàm đó bị sửa nên vẫn 5/5. Integration test gọi `calculateTotal`, nơi ba hàm được ghép lại: nó chờ `360.000 đ` nhưng nhận `400.000 đ`, nên còn 1/2. Test không giảm giá vẫn pass, vì khi giảm 0% thì hai biến bằng nhau. Đây cũng là bài học về dữ liệu test: chỉ có trường hợp 0% thì lỗi này lọt.
+
+**Bài 3.** Xem gợi ý ngay dưới đề bài.
+
+**Bài 4.** Ví dụ với giỏ hàng ở Chương 1. Hãy đối chiếu từng dòng với sáu câu hỏi ở mục 2.1:
+
+| | Unit test | E2E test | UAT |
+|---|---|---|---|
+| Căn cứ | Quy tắc tính tiền trong yêu cầu | Tiêu chí nghiệm thu của luồng giỏ hàng | Quy trình bán hàng thật |
+| Chuẩn bị | Node.js, dữ liệu viết thẳng trong test | App và DB test, hàng được seed | Staging, dữ liệu đã ẩn thông tin riêng |
+| Cách làm | Gọi hàm với giỏ rỗng, 1 món, nhiều món | Playwright thêm món, đổi số lượng, thanh toán | Nhân viên cửa hàng tự làm 5 đơn |
+| Đúng khi | Giá trị trả về bằng số tính tay | Tổng tiền đúng và đơn xuất hiện trong danh sách | Tổng tiền khớp sổ, không cần hướng dẫn thêm |
+| Bằng chứng | Log assert | Report và trace | Biên bản kèm mã đơn |
+| Đạt và ký nhận | Tất cả pass; dev | Không còn lỗi mức Cao; QA | 5/5 đơn đúng; chủ cửa hàng |
+
+**Bài 5.** Trước khi chạm vào hệ thống, cần có bằng văn bản:
+
+- Người có thẩm quyền cho phép, và họ thật sự sở hữu hệ thống đó.
+- Phạm vi: tên miền, API, tài khoản nào được test, cái gì **cấm** đụng tới (ví dụ cổng thanh toán của bên thứ ba).
+- Khung thời gian, môi trường, và kỹ thuật bị cấm (tấn công từ chối dịch vụ, lừa đảo nhân viên).
+- Số liên hệ khẩn cấp và điều kiện phải dừng.
+- Cách xử lý dữ liệu thật nếu lỡ nhìn thấy, cách gửi và xoá báo cáo.
+
+Thiếu một trong các mục này thì chưa bắt đầu. Không có giấy phép, cùng một thao tác sẽ là xâm nhập trái phép.
 
 ## Lỗi thường gặp
 

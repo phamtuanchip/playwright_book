@@ -7,7 +7,7 @@ AI + MCP/Browser automation. Mỗi chương kèm ví dụ/code mẫu chạy đư
 
 
 Kiểm tra nhanh sách: `npm ci`, `npm run build` và `npm test` tại root. Bộ này chỉ
-kiểm tra nguồn và HTML. Để chạy ví dụ Playwright, mở [hướng dẫn chạy bài đầu tiên](code/playwright-tests/README.md).
+kiểm tra nguồn và HTML. Kiểm giao diện bằng trình duyệt thật: `npm run check:ui` (cần mạng). Để chạy ví dụ Playwright, mở [hướng dẫn chạy bài đầu tiên](code/playwright-tests/README.md).
 Giữ PDF phát hành hiện tại nếu chỉ cập nhật HTML.
 
 ## 1. Mục tiêu & đối tượng độc giả
@@ -22,13 +22,19 @@ Giữ PDF phát hành hiện tại nếu chỉ cập nhật HTML.
 
 ## 2. Nguyên tắc biên soạn (mỗi chương)
 
-1. Mục tiêu học (đọc xong làm được gì).
-2. Khái niệm/lý thuyết nền, giải thích ngắn gọn, có sơ đồ (Mermaid) nếu cần.
-3. Ví dụ/code mẫu từng bước, giải thích tại sao — không chỉ liệt kê code.
-4. Ví dụ/project mẫu hoàn chỉnh trong `code/`, chạy được trực tiếp.
-5. Bài tập cuối chương.
-6. Lỗi thường gặp + cách khắc phục.
-7. Tóm tắt & liên kết với chương tiếp theo.
+1. `## Mục tiêu học`: đọc xong làm được gì.
+2. `## Câu chuyện: ...`: tình huống ngắn với nhân vật hư cấu (Hà, Dũng, Phúc, chị Mai, chị Ngân).
+3. Khái niệm/lý thuyết nền, giải thích ngắn gọn, có sơ đồ (Mermaid) nếu cần.
+4. Ví dụ/code mẫu từng bước, giải thích tại sao — không chỉ liệt kê code. Ví dụ hoàn chỉnh nằm trong
+   `code/`, chạy được trực tiếp.
+5. `## Góc chuyên sâu: ...`: cơ chế bên dưới, giới hạn, bẫy hay gặp.
+6. `## Bài tập`, rồi `## Lời giải tham khảo` (trên web được gập lại). Lời giải dài lấy từ file chạy được
+   bằng `{{code:code/duong/dan.ts}}`, đặt riêng một dòng.
+7. `## Lỗi thường gặp` + cách khắc phục.
+8. `## Tóm tắt & tiếp theo`.
+
+Khi nội dung cũ không còn đúng, thêm ghi chú `> **Đính chính.**` thay vì âm thầm sửa. `npm test` báo lỗi nếu
+một chương thiếu câu chuyện, góc chuyên sâu, bài tập hoặc lời giải.
 
 Ghi chú: các chương thuần khái niệm (Phần I–II, chưa động tới Playwright) dùng artifact QA thật
 (test case, test plan...) làm "ví dụ mẫu" thay cho code lập trình — xem Chương 1 làm mẫu.
@@ -58,7 +64,8 @@ playwright_book/
 │   ├── component-testing/      # Chương 25: project React riêng biệt, minh hoạ component testing
 │   ├── mcp-basics/              # Chương 27: MCP server/client tối giản, chạy được thật
 │   └── playwright-mcp-demo/     # Chương 28: điều khiển demo-app qua @playwright/mcp thật
-├── tools/                     # Script build HTML (build.js+style.css) và PDF (build-pdf.js+pdf-style.css)
+├── tools/                     # render.js (dùng chung), build.js (web), build-pdf.js (in), reader.js (trình đọc),
+│                               # book.css + print.css + fonts/, book.test.js, check-ui.js
 ├── dist/                      # HTML đã build (`npm run build` để sinh lại) + PDF đã phát hành (giữ nguyên)
 └── README.md                  # File kế hoạch này
 ```
@@ -118,15 +125,15 @@ mục ví dụ/code trong `code/chXX-slug/`, có README riêng hướng dẫn d�
 ## 5. Pipeline xuất bản (HTML → PDF → EPUB)
 
 **Đã chốt và hoạt động cho HTML**: script Node.js tự viết (`tools/build.js`, dùng `markdown-it`),
-copy/thích ứng từ project sách Android tham khảo (`android_book`) — thay vì Quarto/Honkit/Pandoc,
-để có toàn quyền tuỳ biến hiển thị (sidebar, sơ đồ Mermaid pan/zoom, syntax highlight) và tái sử
-dụng đúng pipeline đã kiểm chứng.
+bố cục và trình đọc lấy từ sách Rust (`rust_book`) — thay vì Quarto/Honkit/Pandoc, để có toàn quyền
+tuỳ biến hiển thị và tái sử dụng đúng pipeline đã kiểm chứng. Trang web có mục lục, tìm kiếm không cần gõ
+dấu, ba màu nền, cỡ chữ, thanh tiến độ và "Đọc tiếp". Font nằm trong repo; highlight.js và Mermaid tải từ CDN.
 
 - `npm run build` đọc `book/manifest.json` + từng file `book/<part>/chXX-*.md`, sinh HTML đầy đủ
-  vào `dist/` (sidebar điều hướng, prev/next, syntax highlight bằng highlight.js, sơ đồ Mermaid có
-  zoom/pan). Chương chưa viết hiển thị "đang được biên soạn" thay vì lỗi build.
-- **Đã chốt và hoạt động cho PDF**: `npm run build:pdf` (`tools/build-pdf.js`, thích ứng từ
-  `android_book`) gộp toàn bộ 33 chương thành một trang HTML dài (bìa + mục lục + phần chia phần +
+  và `search.json` vào `dist/`. Đường dẫn chương (`partN-.../chNN-....html`) không được đổi. Thiếu file
+  chương hoặc file code được chèn thì build dừng, bản `dist/` đang có vẫn còn.
+- **Đã chốt và hoạt động cho PDF**: `npm run build:pdf` (`tools/build-pdf.js`, dùng chung
+  `render.js` với bản web) gộp toàn bộ 33 chương thành một trang HTML dài (bìa + mục lục + phần chia phần +
   từng chương ngắt trang), dùng Puppeteer render Mermaid/highlight.js rồi in ra
   `release/automation-testing-voi-playwright.pdf` (không commit) — không cần Pandoc/LaTeX.
   `npm run build:all` chạy cả hai bước HTML + PDF. PDF đã phát hành trong `dist/` được giữ nguyên.

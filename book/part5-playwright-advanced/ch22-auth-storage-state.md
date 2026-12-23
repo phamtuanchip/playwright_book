@@ -10,6 +10,14 @@
 
 > Code mẫu: `code/playwright-tests/global-setup.ts` + `tests/ch22-auth-storage-state.spec.ts`.
 
+## Câu chuyện: 300 lần đăng nhập mỗi sáng
+
+Bộ test của team lớn dần tới 300 test. Mỗi sáng, server staging nhận 300 lần đăng nhập từ cùng một tài khoản trong mười phút. Một hôm, hệ thống chống tấn công chặn luôn tài khoản đó.
+
+"Nó làm đúng việc của nó," Dũng nói. "Nhìn từ ngoài, mình y hệt kẻ dò mật khẩu."
+
+Hà sửa để cả bộ test đăng nhập **một lần**, lưu cookie ra file rồi dùng lại. Thời gian chạy giảm hẳn. Nhưng cô để nguyên các test về chính việc đăng nhập, vì ở đó form đăng nhập không phải đường đi, mà là đích đến.
+
 ## 22.1. Storage state là gì, khác `page.request` (Chương 20) thế nào?
 
 Chương 20 dùng `page.request.post("/api/login")` để đăng nhập nhanh — nhưng vẫn phải gọi **trong
@@ -106,6 +114,27 @@ await request.post("/api/test/seed-failed-attempts", {
 một trạng thái, tạo trực tiếp trạng thái đó — nhanh hơn, và test đọc rõ ý định hơn ("test hành vi ở
 lần sai thứ 5", không phải "test cả 5 lần sai").
 
+## Góc chuyên sâu: dùng chung phiên và cái bẫy đăng xuất
+
+File `storageState.json` giữ cookie, tức là một phiên **có thật trên server**. Mọi test nạp file này đều dùng chung đúng phiên đó. Trong demo app, `/logout` xoá phiên ở server. Vì vậy nếu một test nạp storage state rồi bấm Đăng xuất, mọi test sau nó đều bị đẩy về `/login`, dù file cookie vẫn còn nguyên.
+
+Quy tắc: test nào đăng xuất, đổi mật khẩu hay xoá tài khoản thì phải tự đăng nhập bằng phiên riêng.
+
+**Project setup thay cho `globalSetup`.** Playwright khuyến nghị cách này cho dự án mới, vì bước đăng nhập là một test bình thường, có trace và hiện trong báo cáo:
+
+```ts
+projects: [
+  { name: "setup", testMatch: /auth\.setup\.ts/ },
+  { name: "chromium", dependencies: ["setup"], use: { storageState: "playwright/.auth/user.json" } },
+]
+```
+
+**Nhiều vai trò** thì lưu nhiều file (`admin.json`, `user.json`). Một test cần cả hai người cùng lúc thì mở hai context, mỗi context nạp một file.
+
+**Phiên hết hạn.** Bộ test dài hơn thời hạn phiên sẽ đỏ ở nửa sau, trông rất giống lỗi ngẫu nhiên. Nếu nghi ngờ, so giờ của test đỏ đầu tiên với thời hạn phiên.
+
+Storage state lưu cookie, localStorage (và IndexedDB nếu bật tuỳ chọn), nhưng không lưu `sessionStorage`.
+
 ## Bài tập
 
 1. Chạy `npm test`, xác nhận toàn bộ 40 test pass, và `storageState.json` được tạo ra ở thư mục
@@ -118,6 +147,46 @@ lần sai thứ 5", không phải "test cả 5 lần sai").
 4. Thêm một endpoint test-only mới `/api/test/seed-profile` để seed sẵn dữ liệu hồ sơ (Chương 13),
    dùng nó viết một test xác nhận trang `/profile` hiển thị đúng dữ liệu đã seed mà không cần điền
    form trước.
+
+## Lời giải tham khảo
+
+**Bài 1.** Chạy các file từ ch08 tới ch22 cho 40 test pass. Kiểm bằng `git status`: `storageState.json` không được xuất hiện trong danh sách.
+
+**Bài 2.** File có lại với giờ tạo mới. `globalSetup` chạy ở **mọi** lần gọi Playwright, không phải chỉ khi thiếu file, nên cookie cũ không bao giờ được dùng lại.
+
+**Bài 3.** Cần cách lặp khi điều phải chứng minh là **bộ đếm tăng đúng**. Seed đặt thẳng số 4, nên nếu server quên cộng bộ đếm khi đăng nhập sai lần đầu, test seed vẫn xanh. Cách hợp lý là giữ một test lặp đủ 5 lần, còn các biến thể khác (đang khoá mà nhập đúng, hết 15 phút) dùng seed.
+
+**Bài 4.** Thêm vào `server.js`, trước dòng `const PORT`:
+
+```js
+// Chỉ phục vụ test tự động: đặt sẵn dữ liệu hồ sơ.
+app.post("/api/test/seed-profile", (req, res) => {
+  const { email = "demo@example.com", ...patch } = req.body || {};
+  if (!users.has(email)) return res.status(404).json({ ok: false, message: "Không tìm thấy tài khoản" });
+  res.json({ ok: true, profile: updateProfile(email, patch) });
+});
+```
+
+Test tương ứng:
+
+```ts
+test("hồ sơ hiển thị đúng dữ liệu đã seed", async ({ page }) => {
+  await page.request.post("/api/test/reset");
+  const seeded = await page.request.post("/api/test/seed-profile", {
+    data: { displayName: "Hà QA", bio: "Dòng một\nDòng hai", country: "JP", notifications: true },
+  });
+  expect(seeded.ok()).toBe(true); // endpoint thiếu thì hỏng ngay ở đây, không phải ở giao diện
+
+  await page.request.post("/api/login", { data: { email: "demo@example.com", password: "Password123!" } });
+  await page.goto("/profile");
+  await expect(page.getByLabel("Tên hiển thị")).toHaveValue("Hà QA");
+  await expect(page.getByLabel("Giới thiệu")).toHaveValue("Dòng một\nDòng hai");
+  await expect(page.getByLabel("Quốc gia")).toHaveValue("JP");
+  await expect(page.getByLabel("Nhận email thông báo")).toBeChecked();
+});
+```
+
+Đoạn này đã được chạy thử với demo app và pass; repo không giữ endpoint để bạn còn bài mà làm.
 
 ## Lỗi thường gặp
 

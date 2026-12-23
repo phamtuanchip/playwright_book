@@ -6,6 +6,14 @@
 - So sánh được Playwright với Selenium và Cypress — biết khi nào công cụ nào phù hợp hơn.
 - Hiểu vì sao Playwright giải quyết được vấn đề "flaky test" tốt hơn các công cụ cũ.
 
+## Câu chuyện: cuộc họp chọn công cụ
+
+Dũng từng dùng Selenium nhiều năm. Phúc quen Cypress. Hà mới học Playwright. Buổi họp chọn công cụ có nguy cơ thành cuộc tranh luận xem ai đúng.
+
+Chị Ngân đổi câu hỏi: "Mình có những việc gì bắt buộc phải làm được?" Danh sách hiện ra: chạy trên cả WebKit vì nhiều khách dùng iPhone, có luồng mở tab mới khi thanh toán, viết bằng TypeScript cho khớp với team frontend. Mỗi người thử công cụ của mình với đúng ba việc đó trong một ngày.
+
+Kết quả rõ ràng mà không ai thấy mình thua. Chương này so sánh theo cách ấy: theo nhu cầu, không theo độ nổi tiếng.
+
 ## 10.1. Playwright là gì?
 
 **Playwright** là một framework automation test cho web, do Microsoft phát triển (mã nguồn mở),
@@ -74,6 +82,25 @@ Playwright chạy **bên ngoài**, điều khiển trình duyệt qua giao thứ
 - **Trace Viewer + UI Mode tích hợp sẵn** (Chương 17) — công cụ debug mạnh mà không cần cài thêm gì.
 - **Hỗ trợ TypeScript first-class** — phù hợp với đối tượng độc giả đã biết JS cơ bản của sách này.
 
+## Góc chuyên sâu: một test đi qua những tiến trình nào?
+
+```mermaid
+flowchart LR
+    T["Worker<br/>(Node.js, code test)"] -->|"WebSocket hoặc pipe,<br/>giữ mở suốt"| B["Tiến trình trình duyệt"]
+    B --> C1["Context A<br/>(cookie riêng)"]
+    B --> C2["Context B<br/>(cookie riêng)"]
+    C1 --> P1["Page"]
+    C2 --> P2["Page"]
+```
+
+Hai chi tiết giải thích phần lớn hành vi bạn sẽ gặp.
+
+**Kết nối được giữ mở.** Trình duyệt chủ động báo cho Playwright khi có request, khi trang điều hướng, khi console có lỗi. Nhờ đó Playwright chặn được mạng và chờ được sự kiện, thay vì phải hỏi đi hỏi lại. Selenium truyền thống dùng từng lệnh HTTP riêng; WebDriver BiDi là chuẩn mới bổ sung kênh hai chiều, nên khoảng cách này đang thu hẹp.
+
+**Context rẻ hơn trình duyệt rất nhiều.** Mở một trình duyệt mất cỡ trăm mili giây trở lên, còn mở context gần như tức thì. Playwright Test giữ một trình duyệt cho mỗi worker và tạo context mới cho **mỗi test**. Bạn có sự cô lập của "cửa sổ ẩn danh mới" mà không phải trả giá khởi động.
+
+Code test chạy ở Node, không chạy trong trang. Vì vậy trong `page.evaluate(() => ...)`, bạn không dùng được biến bên ngoài trừ khi truyền vào làm tham số.
+
 ## Bài tập
 
 1. Đọc lại `code/playwright-tests/tests/ch09-demo-app-smoke.spec.ts` — xác định 3 điểm trong code
@@ -82,6 +109,18 @@ Playwright chạy **bên ngoài**, điều khiển trình duyệt qua giao thứ
    thấy khi đọc code Playwright ở các chương trước.
 3. Tra cứu: Playwright hỗ trợ chính thức bao nhiêu ngôn ngữ lập trình? Vì sao sách này chọn
    TypeScript trong số đó?
+
+## Lời giải tham khảo
+
+**Bài 1.** Ba chỗ dễ thấy nhất:
+
+- `fill()` ngay sau `goto()`: không có lệnh chờ ô nhập xuất hiện, Playwright tự chờ nó hiện và cho phép nhập.
+- `click()` nút Đăng nhập: tự chờ nút hiện, đứng yên, không bị che và không bị vô hiệu hoá.
+- `await expect(page).toHaveURL("/dashboard")`: việc chuyển trang xảy ra sau khi server trả lời, assertion tự thử lại tới khi URL đúng.
+
+**Bài 2.** Ví dụ với người từ Selenium: không còn `WebDriverWait` rải khắp nơi, và không phải tải driver khớp phiên bản trình duyệt. Với người từ Cypress: dùng `async/await` bình thường thay cho chuỗi lệnh xếp hàng, và điều khiển được nhiều tab trong một test.
+
+**Bài 3.** Bốn nhóm: JavaScript/TypeScript, Python, Java và .NET (C#). Sách chọn TypeScript vì Playwright Test, bộ chạy test đầy đủ nhất với fixture, UI Mode và trace, là của hệ JavaScript/TypeScript. Kiểu tĩnh cũng giúp phát hiện gõ sai ngay trong lúc viết. Khái niệm locator, action, assertion thì giống nhau ở mọi ngôn ngữ.
 
 ## Lỗi thường gặp
 

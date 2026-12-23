@@ -10,6 +10,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch20-api-testing.spec.ts` — 4 test, gồm một cặp đối chứng
 > trực tiếp chứng minh sự khác biệt giữa `request` và `page.request`.
 
+## Câu chuyện: 40 giây để tới được trang cần test
+
+Test trang Hồ sơ của Hà chỉ kiểm ba ô nhập, nhưng mỗi test đều phải mở trang đăng nhập, điền form, chờ chuyển trang. Bốn mươi test, mỗi test mất thêm khoảng một giây chỉ để đi tới nơi cần kiểm.
+
+Dũng hỏi: "Sao em không gọi thẳng API đăng nhập?" Hà thử với fixture `request`. API trả `ok: true`, nhưng mở trang thì vẫn bị đẩy về `/login`. Cô gọi đúng API, nhận đúng câu trả lời, mà vẫn chưa đăng nhập.
+
+Hoá ra cô đăng nhập ở một "trình duyệt" khác. Sự khác nhau giữa `request` và `page.request` là phần dễ vấp nhất chương này.
+
 ## 20.1. API test thuần — không cần trình duyệt
 
 ```ts
@@ -85,6 +93,20 @@ sự phụ thuộc vào UI form — đúng tinh thần Testing Pyramid: chỉ d�
 (lưu lại trạng thái đăng nhập ra file, dùng lại giữa nhiều lần chạy test khác nhau). Ở đây, mỗi
 test tự gọi API đăng nhập riêng, không chia sẻ giữa các test.
 
+## Góc chuyên sâu: ba hộp cookie và một câu hỏi về mã 200
+
+| Cách gọi | Cookie của ai? | Dùng khi |
+|---|---|---|
+| `request` | Hộp riêng, không dính tới trang | Test API thuần, seed dữ liệu |
+| `page.request`, `context.request` | Chung với mọi trang trong context | Đăng nhập nhanh rồi mở giao diện |
+| `fetch` trong `page.evaluate` | Của trang, theo đúng luật trình duyệt (CORS, SameSite) | Hiếm khi cần, để kiểm chính luật đó |
+
+Một điểm hay nhầm: `page.route()` **không chặn** request gửi bằng `page.request`. Nó chỉ chặn request do trang gửi. Vì vậy đừng mong mock được lời gọi API trong chính test của bạn.
+
+**Demo app trả 200 cả khi sai mật khẩu**, với `ok: false` trong nội dung. Nhiều API khác trả 401. Cả hai đều gặp trong thực tế, nhưng có hệ quả cho test: `expect(res.ok()).toBe(true)` sẽ xanh dù đăng nhập thất bại. Hãy kiểm cả nội dung, và khi kiểm lỗi, kiểm đúng loại lỗi chứ không chỉ "không thành công".
+
+**Khi nào dừng ở API, khi nào cần giao diện?** Quy tắc nghiệp vụ (khoá sau 5 lần, giới hạn giá trị) kiểm ở API vì nhanh và thử được nhiều tổ hợp. Giao diện chỉ cần một hoặc hai test chứng minh nó nối đúng với API và hiện đúng thông báo.
+
 ## Bài tập
 
 1. Chạy `npm test`, xác nhận toàn bộ 35 test pass.
@@ -95,6 +117,18 @@ test tự gọi API đăng nhập riêng, không chia sẻ giữa các test.
 4. Giải thích bằng lời của bạn: vì sao `context.request` (gọi qua `context` thay vì `page`) cũng
    sẽ chia sẻ cookie với mọi `page` được tạo từ `context` đó — thử viết một test xác nhận điều này
    với 2 `page` khác nhau trong cùng một `context`.
+
+## Lời giải tham khảo
+
+**Bài 1.** Chạy các file từ ch08 tới ch20 cho 35 test pass (không tính project `solutions`).
+
+**Bài 2, 3 và 4.** File chạy được trong repo:
+
+{{code:code/playwright-tests/solutions/ch20-api.spec.ts}}
+
+Ở bài 2, chỉ kiểm `{ ok: true }` là chưa đủ: một endpoint không làm gì cũng trả được câu đó. Test trên khoá tài khoản trước, reset, rồi chứng minh đăng nhập lại được.
+
+Giải thích cho bài 4: cookie được lưu ở **context**, không phải ở page. `page.request` thật ra là lối tắt tới đúng đối tượng của `context.request`. Vì vậy mọi page trong context, kể cả page mở sau khi đăng nhập, đều gửi kèm cookie ấy. Context khác thì không, và đó là lý do hai test không ảnh hưởng nhau.
 
 ## Lỗi thường gặp
 

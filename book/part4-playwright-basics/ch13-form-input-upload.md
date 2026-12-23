@@ -9,6 +9,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch13-form-input-upload.spec.ts` — 5 test thao tác với
 > trang Hồ sơ (`/profile`, mới thêm vào demo app ở chương này).
 
+## Câu chuyện: "Đã lưu hồ sơ." mà không lưu gì
+
+Khách báo: đổi tên hiển thị xong, hôm sau vào lại thấy tên cũ. Hà mở test của mình ra. Test điền tên, bấm Lưu, kiểm tra dòng "Đã lưu hồ sơ." xuất hiện. Xanh.
+
+Dũng xem lại server và đỏ mặt: trong lần sửa gần nhất, anh đã xoá nhầm dòng ghi dữ liệu. API vẫn trả lời `ok: true`, giao diện vẫn báo thành công.
+
+Hà thêm đúng một dòng vào test: tải lại trang rồi mới kiểm tra. Test đỏ ngay lập tức. Thông báo thành công chỉ là **lời hứa** của phần mềm. Mục 13.5 và bài tập 2 cho bạn thấy sự khác biệt giữa kiểm tra lời hứa và kiểm tra kết quả.
+
 ## 13.1. Text input và textarea
 
 ```ts
@@ -78,6 +86,33 @@ request đã gửi thành công, không chứng minh dữ liệu đã được l
 3 (Chương 6): assertion phải khớp đúng "kết quả mong đợi" — ở đây, kết quả mong đợi thật sự là "dữ
 liệu được lưu lại", không phải "có thông báo thành công hiện ra".
 
+## Góc chuyên sâu: những ô nhập khó hơn ví dụ
+
+Demo app dùng phần tử HTML chuẩn, nên mọi thứ gọn gàng. Ứng dụng thật hay có bốn trường hợp sau.
+
+**Dropdown tự chế.** Nhiều thư viện giao diện vẽ danh sách bằng `<div>`, nên `selectOption()` báo lỗi vì không phải `<select>`. Hãy thao tác như người dùng:
+
+```ts
+await page.getByRole("combobox", { name: "Quốc gia" }).click();
+await page.getByRole("option", { name: "Hoa Kỳ" }).click();
+```
+
+**Ô phản ứng theo từng phím** (gợi ý tìm kiếm, mặt nạ số điện thoại). `fill()` đặt giá trị một lần. Khi app thật sự nghe từng phím, dùng `locator.pressSequentially("ha noi")`.
+
+**Upload không cần file trên đĩa.** Rất tiện để thử file quá lớn hoặc sai loại:
+
+```ts
+await page.getByLabel("Ảnh đại diện").setInputFiles({
+  name: "qua-lon.png",
+  mimeType: "image/png",
+  buffer: Buffer.alloc(3 * 1024 * 1024), // demo app giới hạn 2 MB
+});
+```
+
+**Ô ẩn sau nút bấm.** Nếu input file chỉ xuất hiện khi bấm nút, bắt sự kiện `filechooser` trước khi bấm.
+
+Cũng nên nhớ: `accept="image/*"` chỉ lọc hộp thoại chọn file, không chặn gì cả. `setInputFiles` bỏ qua nó, và người có ý xấu cũng vậy. Kiểm tra loại file phải nằm ở server.
+
 ## Bài tập
 
 1. Chạy `npm test` trong `code/playwright-tests/`, xác nhận toàn bộ 22 test pass.
@@ -89,6 +124,25 @@ liệu được lưu lại", không phải "có thông báo thành công hiện 
    Nam" (`VN`), lưu lại, và xác minh giá trị cuối cùng đúng là `VN` (không phải giá trị trung gian).
 4. Đọc `fixtures/avatar.png` bằng một công cụ xem ảnh — xác nhận đây là ảnh PNG 1×1 pixel hợp lệ,
    không phải file giả.
+
+## Lời giải tham khảo
+
+**Bài 1.** `npm test -- ch08 ch09 ch11 ch12 ch13` cho 22 test pass.
+
+**Bài 2.** Có, test phát hiện được, nhờ bước tải lại trang: `/profile` được dựng từ dữ liệu trên server, nên ô Tên hiển thị quay về giá trị cũ và `toHaveValue` đỏ. Nếu bỏ `page.reload()`, ô nhập vẫn giữ chữ vừa gõ và test xanh sai. Nhớ khôi phục code server.
+
+**Bài 3.** File chạy được trong repo:
+
+{{code:code/playwright-tests/solutions/ch13-doi-quoc-gia.spec.ts}}
+
+Điểm dễ sai là lần lưu thứ hai: dòng "Đã lưu hồ sơ." của lần đầu có thể còn trên màn hình, nên nếu chỉ chờ dòng đó, test đi tiếp trước khi lần lưu sau xong. Chờ response thì không nhầm được.
+
+**Bài 4.** Trình xem ảnh báo kích thước 1×1. Kiểm bằng code cũng được: 8 byte đầu của mọi file PNG luôn là `89 50 4E 47 0D 0A 1A 0A`.
+
+```bash
+node -e "console.log(require('fs').readFileSync('fixtures/avatar.png').subarray(0,8).toString('hex'))"
+# 89504e470d0a1a0a
+```
 
 ## Lỗi thường gặp
 

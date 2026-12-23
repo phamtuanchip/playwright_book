@@ -34,6 +34,7 @@ Output thật khi chạy `npm run demo` (đã kiểm chứng khi viết chương
 
 - `list-tools.js` — kết nối tới `@playwright/mcp`, in ra toàn bộ tool nó expose.
 - `demo.js` — kịch bản "agent" tự đăng nhập vào demo-app qua các tool đó, tự xác minh kết quả.
+- `solution-ch28.js` — lời giải bài 3 và 4 Chương 28, chạy bằng `node solution-ch28.js`.
 - `generate-test-skeleton.js` — quét accessibility snapshot của một URL, sinh khung test
   Playwright bằng heuristic (KHÔNG gọi LLM thật — xem Chương 29 để hiểu ranh giới với AI thật).
 - `example-generated-login.spec.ts` — kết quả THẬT của `npm run generate` chạy trên `/login`,

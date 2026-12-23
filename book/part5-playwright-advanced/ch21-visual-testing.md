@@ -9,6 +9,14 @@
 > Code mẫu: `code/playwright-tests/tests/ch21-visual-testing.spec.ts` — kèm minh chứng THẬT: một
 > lần cố tình đổi màu nút bấm, visual test bắt được ngay, phát hiện đúng "5% pixel khác biệt".
 
+## Câu chuyện: mọi test đều xanh, trang thì vỡ
+
+Dũng gửi ảnh vào nhóm chat: nút Đăng nhập nằm đè lên ô mật khẩu, chữ trắng trên nền trắng. "Test xanh hết mà?"
+
+Hà kiểm tra lại. Nút có đúng chữ, bấm được, chuyển đúng trang. Với Playwright, trang này hoàn hảo. Không có test nào hỏi xem trang **trông** thế nào.
+
+Cô thêm so sánh ảnh, và tuần sau nó bắt được một lỗi thật. Nhưng ngay lần chạy đầu tiên trên CI, mọi ảnh đều "khác" dù không ai đổi gì. Chương này nói về cả sức mạnh lẫn cái giá của việc so ảnh.
+
 ## 21.1. Vì sao cần visual testing, khi đã có assertion văn bản?
 
 Toàn bộ test từ Chương 11 tới giờ kiểm tra **nội dung/hành vi** (text, URL, thuộc tính) — không
@@ -90,6 +98,28 @@ viết sách): tạo baseline bằng **Docker image chính thức của Playwrig
 (`mcr.microsoft.com/playwright`) — image này dùng đúng phiên bản OS/browser mà CI Linux sẽ dùng,
 đảm bảo baseline luôn khớp bất kể máy dev chạy Windows/macOS/Linux gì.
 
+## Góc chuyên sâu: hai ngưỡng khác nhau và cách giữ ảnh ổn định
+
+Playwright có hai loại ngưỡng, dễ lẫn:
+
+- **`threshold`** (mặc định 0,2): một pixel lệch màu bao nhiêu thì tính là "khác". Nó xử lý khác biệt nhỏ do khử răng cưa.
+- **`maxDiffPixels` và `maxDiffPixelRatio`**: cho phép bao nhiêu pixel "khác" trước khi test đỏ. Mặc định là không cho phép pixel nào.
+
+Tỉ lệ tính trên **cả ảnh**. Lỗi làm biến mất một nút nhỏ có thể chỉ chiếm 0,3% trang, nên ngưỡng 1% cho cả trang sẽ bỏ lọt nó. Chụp từng phần tử thì cùng lỗi đó chiếm tỉ lệ lớn hơn nhiều. Đây là lý do thứ hai, ngoài việc giảm nhiễu, để ưu tiên `expect(locator)`.
+
+**Giữ ảnh ổn định:**
+
+```ts
+await expect(page).toHaveScreenshot("orders.png", {
+  mask: [page.getByTestId("updated-at")],  // che phần luôn thay đổi
+  animations: "disabled",                  // đã là mặc định, ghi ra cho rõ
+});
+```
+
+Với ngày giờ, đóng băng đồng hồ tốt hơn che đi: `await page.clock.setFixedTime(new Date("2026-01-15"))`. Với font chữ, chờ tải xong: `await page.evaluate(() => document.fonts.ready)`.
+
+**Quy tắc cho cả team:** ảnh baseline đổi thì phải được review như code. Chạy `--update-snapshots` rồi commit mà không nhìn nghĩa là tự tay hợp thức hoá lỗi.
+
 ## Bài tập
 
 1. Chạy `npx playwright test ch21-visual-testing --update-snapshots` để tự tạo baseline trên máy
@@ -100,6 +130,31 @@ viết sách): tạo baseline bằng **Docker image chính thức của Playwrig
    10%) — thử lại thí nghiệm ở bài 2, xem ngưỡng nào bắt được, ngưỡng nào bỏ qua thay đổi đó.
 4. Đọc tài liệu Playwright về Docker image chính thức — viết ra (không cần chạy) các bước bạn sẽ
    làm để tạo baseline nhất quán với CI Linux nếu máy bạn có Docker.
+
+## Lời giải tham khảo
+
+**Bài 1.** Lần đầu có cờ, Playwright ghi ảnh mới; lần hai không cờ thì so và pass. Repo đã có sẵn baseline cho Windows. Trên macOS hay Linux, bạn sẽ có file mới với hậu tố khác, không ghi đè lên file cũ.
+
+**Bài 2.** Ba ảnh nằm trong `test-results/`: `expected`, `actual` và `diff`. Vùng khác được tô đỏ. Hoàn tác CSS xong, chạy lại và thấy xanh thì mới chắc là đã hoàn tác hết.
+
+**Bài 3.** Thay đổi ở mục 21.3 khác 5% số pixel, nên:
+
+| `maxDiffPixelRatio` | Kết quả |
+|---|---|
+| Không đặt | Đỏ, bắt được |
+| `0.01` (1%) | Đỏ, bắt được |
+| `0.1` (10%) | **Xanh, bỏ lọt** nút đổi hẳn sang màu tím |
+
+Ngưỡng 10% nghe nhỏ nhưng đủ giấu cả một nút bấm. Tỉ lệ của bạn có thể khác chút ít tuỳ thay đổi bạn chọn.
+
+**Bài 4.** Các bước:
+
+1. Xem phiên bản đang dùng bằng `npx playwright --version`, rồi chọn image **cùng phiên bản**: `mcr.microsoft.com/playwright:v<phiên-bản>-noble`.
+2. Chạy container, gắn thư mục `code/` vào để có cả demo app lẫn test.
+3. Trong container, `npm ci` ở cả hai thư mục, vì `node_modules` của Windows không dùng được trên Linux.
+4. Chạy test với `--update-snapshots`. Ảnh mới có hậu tố `-linux`.
+5. Xem từng ảnh, rồi mới commit.
+6. Cho CI chạy trong cùng image và bỏ dòng `test.skip`.
 
 ## Lỗi thường gặp
 

@@ -65,6 +65,28 @@ test("Liên kết và asset nội bộ trong HTML trỏ tới file có thật", 
   assert.deepEqual(broken, []);
 });
 
+test("Mỗi chương đủ khuôn: câu chuyện, góc chuyên sâu, bài tập, lời giải", () => {
+  const missing = [];
+  for (const { chapter, dir } of entries) {
+    const html = fs.readFileSync(path.join(dist, dir, `${chapter.slug}.html`), "utf8");
+    for (const kind of ["chuyen", "sau", "bai-tap", "loi-giai"]) {
+      const n = html.split(`<section class="sec sec-${kind}`).length - 1;
+      if (n !== 1) missing.push(`${chapter.slug}: ${kind} xuất hiện ${n} lần`);
+    }
+    if (html.includes("{{code:")) missing.push(`${chapter.slug}: còn chỗ chưa điền`);
+    if (!chapter.summary) missing.push(`${chapter.slug}: thiếu summary`);
+  }
+  assert.deepEqual(missing, []);
+});
+
+test("Chỉ mục tìm kiếm phủ mọi chương và trỏ tới mục có thật", () => {
+  const { c, s } = JSON.parse(fs.readFileSync(path.join(dist, "search.json"), "utf8"));
+  assert.equal(c.length, entries.length);
+  assert.equal(new Set(s.map(([i]) => i)).size, entries.length);
+  const pages = c.map(([href]) => fs.readFileSync(path.join(dist, href), "utf8"));
+  assert.deepEqual(s.filter(([i, id]) => id && !pages[i].includes(`id="${id}"`)).map(([i, id]) => `${c[i][0]}#${id}`), []);
+});
+
 test("Dọn dist trước khi build không xóa PDF phát hành", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "playwright-book-"));
   try {

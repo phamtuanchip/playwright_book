@@ -1,80 +1,121 @@
 {
   "title": "Automation Testing với Playwright",
   "subtitle": "Từ khái niệm QA cơ bản đến automation QA và nâng cao với Playwright + AI/MCP",
+  "author": "Phạm Tuân",
   "parts": [
     {
       "id": "part1-qa-fundamentals",
       "title": "Phần I — Nền tảng QA trong SDLC",
+      "summary": "Kiểm thử nằm ở đâu trong quy trình làm phần mềm, có những loại nào, và viết ra sao để người khác dùng được.",
       "chapters": [
-        { "num": 1, "slug": "ch01-sdlc", "title": "SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm" },
-        { "num": 2, "slug": "ch02-loai-kiem-thu", "title": "Các loại kiểm thử: tầng, kỹ thuật, mục đích và bằng chứng nghiệm thu" },
-        { "num": 3, "slug": "ch03-test-case-plan-bug", "title": "Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết" }
+        { "num": 1, "slug": "ch01-sdlc", "title": "SDLC là gì? Vị trí của kiểm thử (Testing) trong vòng đời phát triển phần mềm",
+          "summary": "Sáu giai đoạn của vòng đời phần mềm, và vì sao QA nên có mặt từ lúc đọc yêu cầu." },
+        { "num": 2, "slug": "ch02-loai-kiem-thu", "title": "Các loại kiểm thử: tầng, kỹ thuật, mục đích và bằng chứng nghiệm thu",
+          "summary": "Phân loại test theo tầng, kỹ thuật và mục đích; biết bằng chứng nào chứng minh đã test." },
+        { "num": 3, "slug": "ch03-test-case-plan-bug", "title": "Test case, test plan, bug report — những khái niệm cơ bản mọi QA cần biết",
+          "summary": "Viết test case, test plan và bug report để người đọc không phải hỏi lại." }
       ]
     },
     {
       "id": "part2-qa-roles",
       "title": "Phần II — Vai trò QA & Automation QA",
+      "summary": "Ai làm gì trong đội QA, khi nào tự động hoá thì đáng, và người làm automation cần giỏi những gì.",
       "chapters": [
-        { "num": 4, "slug": "ch04-pqa-fqa-tqa", "title": "PQA (Product QA), FQA (Functional QA), TQA (Test/Technical QA) — phân biệt & trách nhiệm" },
-        { "num": 5, "slug": "ch05-automation-qa-la-gi", "title": "Automation QA là gì? Khi nào nên tự động hoá, khi nào không" },
-        { "num": 6, "slug": "ch06-ky-nang-automation-qa", "title": "Kỹ năng & tư duy cần có của một Automation QA Engineer" }
+        { "num": 4, "slug": "ch04-pqa-fqa-tqa", "title": "PQA (Product QA), FQA (Functional QA), TQA (Test/Technical QA) — phân biệt & trách nhiệm",
+          "summary": "Ba kiểu câu hỏi khác nhau trên cùng một tính năng, và khoảng trống giữa chúng." },
+        { "num": 5, "slug": "ch05-automation-qa-la-gi", "title": "Automation QA là gì? Khi nào nên tự động hoá, khi nào không",
+          "summary": "Tính điểm hoà vốn trước khi tự động hoá, và biết khi nào nên dừng." },
+        { "num": 6, "slug": "ch06-ky-nang-automation-qa", "title": "Kỹ năng & tư duy cần có của một Automation QA Engineer",
+          "summary": "Đọc một test tệ và một test tốt, rồi học cách review test của người khác." }
       ]
     },
     {
       "id": "part3-setup",
       "title": "Phần III — Cài đặt môi trường",
+      "summary": "Cài Node.js, dựng project Playwright và làm quen với ứng dụng mẫu dùng xuyên suốt sách.",
       "chapters": [
-        { "num": 7, "slug": "ch07-cai-dat-nodejs", "title": "Cài đặt Node.js, quản lý package (npm/pnpm), VS Code & extension hữu ích" },
-        { "num": 8, "slug": "ch08-khoi-tao-project-playwright", "title": "Khởi tạo project Playwright, cấu trúc thư mục project" },
-        { "num": 9, "slug": "ch09-demo-app", "title": "Giới thiệu demo app dùng xuyên suốt sách" }
+        { "num": 7, "slug": "ch07-cai-dat-nodejs", "title": "Cài đặt Node.js, quản lý package (npm/pnpm), VS Code & extension hữu ích",
+          "summary": "Cài Node.js, npm, VS Code đúng một lần để mọi máy chạy giống nhau." },
+        { "num": 8, "slug": "ch08-khoi-tao-project-playwright", "title": "Khởi tạo project Playwright, cấu trúc thư mục project",
+          "summary": "Dựng project, hiểu từng file và chạy test đầu tiên, cố tình thật đơn giản." },
+        { "num": 9, "slug": "ch09-demo-app", "title": "Giới thiệu demo app dùng xuyên suốt sách",
+          "summary": "Ứng dụng mẫu có đăng nhập, hồ sơ, đơn hàng, và bug thật đầu tiên nó để lộ." }
       ]
     },
     {
       "id": "part4-playwright-basics",
       "title": "Phần IV — Playwright cơ bản",
+      "summary": "Từ test đầu tiên tới một bộ test có tổ chức, có báo cáo và tự chạy trên CI.",
       "chapters": [
-        { "num": 10, "slug": "ch10-playwright-la-gi", "title": "Playwright là gì? Kiến trúc, so sánh nhanh với Selenium/Cypress" },
-        { "num": 11, "slug": "ch11-locators-actions-assertions", "title": "Test đầu tiên: Locators, Actions, Assertions" },
-        { "num": 12, "slug": "ch12-cau-truc-test", "title": "Cấu trúc test: test, describe, hooks (beforeEach/afterEach)" },
-        { "num": 13, "slug": "ch13-form-input-upload", "title": "Làm việc với form, input, dropdown, upload file" },
-        { "num": 14, "slug": "ch14-auto-waiting-network", "title": "Auto-waiting, xử lý bất đồng bộ, network" },
-        { "num": 15, "slug": "ch15-page-object-model", "title": "Page Object Model (POM) — tổ chức code test dễ bảo trì" },
-        { "num": 16, "slug": "ch16-fixtures-co-ban", "title": "Fixtures cơ bản, tái sử dụng logic test" },
-        { "num": 17, "slug": "ch17-debug-trace-viewer", "title": "Debug: Trace Viewer, UI Mode, --debug, codegen" },
-        { "num": 18, "slug": "ch18-reporting", "title": "Reporting: HTML reporter, tích hợp Allure" },
-        { "num": 19, "slug": "ch19-cicd-github-actions", "title": "CI/CD: chạy Playwright trên GitHub Actions" }
+        { "num": 10, "slug": "ch10-playwright-la-gi", "title": "Playwright là gì? Kiến trúc, so sánh nhanh với Selenium/Cypress",
+          "summary": "Playwright hoạt động thế nào bên dưới, so với Selenium và Cypress theo nhu cầu." },
+        { "num": 11, "slug": "ch11-locators-actions-assertions", "title": "Test đầu tiên: Locators, Actions, Assertions",
+          "summary": "Tìm phần tử, thao tác, kiểm kết quả: tự động hoá đủ mười test case đăng nhập." },
+        { "num": 12, "slug": "ch12-cau-truc-test", "title": "Cấu trúc test: test, describe, hooks (beforeEach/afterEach)",
+          "summary": "Nhóm test, bốn loại hook, test.step, và chuyện gì xảy ra khi một test đỏ." },
+        { "num": 13, "slug": "ch13-form-input-upload", "title": "Làm việc với form, input, dropdown, upload file",
+          "summary": "Ô nhập, dropdown, checkbox, upload, và cách kiểm rằng dữ liệu thật sự được lưu." },
+        { "num": 14, "slug": "ch14-auto-waiting-network", "title": "Auto-waiting, xử lý bất đồng bộ, network",
+          "summary": "Playwright chờ những gì, giả lập mạng chậm và server lỗi ngay trong trình duyệt." },
+        { "num": 15, "slug": "ch15-page-object-model", "title": "Page Object Model (POM) — tổ chức code test dễ bảo trì",
+          "summary": "Gom locator vào một nơi để giao diện đổi thì chỉ sửa một file." },
+        { "num": 16, "slug": "ch16-fixtures-co-ban", "title": "Fixtures cơ bản, tái sử dụng logic test",
+          "summary": "Để mỗi test tự khai báo thứ nó cần, thay vì chuẩn bị thừa cho tất cả." },
+        { "num": 17, "slug": "ch17-debug-trace-viewer", "title": "Debug: Trace Viewer, UI Mode, --debug, codegen",
+          "summary": "Xem lại từng bước của một test đỏ thay vì đoán: trace, UI Mode, debug, codegen." },
+        { "num": 18, "slug": "ch18-reporting", "title": "Reporting: HTML reporter, tích hợp Allure",
+          "summary": "Chọn báo cáo theo người đọc: HTML cho dev, Allure cho người không đọc code." },
+        { "num": 19, "slug": "ch19-cicd-github-actions", "title": "CI/CD: chạy Playwright trên GitHub Actions",
+          "summary": "Để máy chạy test trên mỗi pull request, và chặn merge khi chưa xanh." }
       ]
     },
     {
       "id": "part5-playwright-advanced",
       "title": "Phần V — Playwright nâng cao",
+      "summary": "API, hình ảnh, đăng nhập, chạy song song, nhiều trình duyệt, component và fixture nâng cao.",
       "chapters": [
-        { "num": 20, "slug": "ch20-api-testing", "title": "API testing với request context (kết hợp UI + API test)" },
-        { "num": 21, "slug": "ch21-visual-testing", "title": "Visual testing / so sánh screenshot" },
-        { "num": 22, "slug": "ch22-auth-storage-state", "title": "Authentication & storage state (test app có đăng nhập)" },
-        { "num": 23, "slug": "ch23-song-song-sharding", "title": "Chạy song song, sharding, tối ưu tốc độ test suite" },
-        { "num": 24, "slug": "ch24-cross-browser-mobile", "title": "Cross-browser testing & mobile emulation" },
-        { "num": 25, "slug": "ch25-component-testing", "title": "Component testing với Playwright" },
-        { "num": 26, "slug": "ch26-custom-fixtures-nang-cao", "title": "Custom fixtures nâng cao, viết plugin/reporter riêng" }
+        { "num": 20, "slug": "ch20-api-testing", "title": "API testing với request context (kết hợp UI + API test)",
+          "summary": "Gọi thẳng API để test nhanh hơn, và hiểu cookie nào thuộc về ai." },
+        { "num": 21, "slug": "ch21-visual-testing", "title": "Visual testing / so sánh screenshot",
+          "summary": "Bắt lỗi giao diện bằng so sánh ảnh, cùng cái giá phải trả khi đổi hệ điều hành." },
+        { "num": 22, "slug": "ch22-auth-storage-state", "title": "Authentication & storage state (test app có đăng nhập)",
+          "summary": "Đăng nhập một lần, dùng lại cho cả bộ test, và seed sẵn trạng thái khó tạo." },
+        { "num": 23, "slug": "ch23-song-song-sharding", "title": "Chạy song song, sharding, tối ưu tốc độ test suite",
+          "summary": "Chạy nhanh hơn nhiều lần mà vẫn tin được kết quả: mỗi worker một vùng dữ liệu." },
+        { "num": 24, "slug": "ch24-cross-browser-mobile", "title": "Cross-browser testing & mobile emulation",
+          "summary": "Chạy trên Chromium, Firefox, WebKit và giả lập điện thoại, với chi phí hợp lý." },
+        { "num": 25, "slug": "ch25-component-testing", "title": "Component testing với Playwright",
+          "summary": "Kiểm riêng một component React trong trình duyệt thật, không cần server." },
+        { "num": 26, "slug": "ch26-custom-fixtures-nang-cao", "title": "Custom fixtures nâng cao, viết plugin/reporter riêng",
+          "summary": "Fixture theo worker để đỡ tốn setup, và tự viết reporter của riêng mình." }
       ]
     },
     {
       "id": "part6-ai-mcp",
       "title": "Phần VI — Nâng cao: AI + MCP / Browser Automation",
+      "summary": "Cho AI mượn trình duyệt qua MCP, sinh khung test, và biết phần nào vẫn cần con người.",
       "chapters": [
-        { "num": 27, "slug": "ch27-mcp-la-gi", "title": "Model Context Protocol (MCP) là gì, vì sao liên quan đến automation test" },
-        { "num": 28, "slug": "ch28-playwright-mcp-server", "title": "Playwright MCP server — để AI agent điều khiển trình duyệt" },
-        { "num": 29, "slug": "ch29-ai-sinh-test-case", "title": "Kết hợp AI sinh test case, self-healing test khi UI thay đổi" },
-        { "num": 30, "slug": "ch30-case-study", "title": "Case study thực tế: xây pipeline test bán tự động với AI + Playwright" }
+        { "num": 27, "slug": "ch27-mcp-la-gi", "title": "Model Context Protocol (MCP) là gì, vì sao liên quan đến automation test",
+          "summary": "Cách đưa công cụ cho AI gọi: viết một MCP server và client nhỏ." },
+        { "num": 28, "slug": "ch28-playwright-mcp-server", "title": "Playwright MCP server — để AI agent điều khiển trình duyệt",
+          "summary": "Cho agent điều khiển trình duyệt qua MCP, kèm những hàng rào cần có." },
+        { "num": 29, "slug": "ch29-ai-sinh-test-case", "title": "Kết hợp AI sinh test case, self-healing test khi UI thay đổi",
+          "summary": "AI làm được gì khi sinh test, và khi nào tự chữa lành trở thành che giấu lỗi." },
+        { "num": 30, "slug": "ch30-case-study", "title": "Case study thực tế: xây pipeline test bán tự động với AI + Playwright",
+          "summary": "Một tính năng mới đi trọn quy trình, từ test case tới CI." }
       ]
     },
     {
       "id": "part7-appendix",
       "title": "Phụ lục",
+      "summary": "Checklist, bảng tra lỗi và nguồn tham khảo để dùng lâu dài.",
       "chapters": [
-        { "num": 31, "label": "Phụ lục A", "slug": "appendix-a-best-practices", "title": "Best practices & checklist automation test" },
-        { "num": 32, "label": "Phụ lục B", "slug": "appendix-b-loi-thuong-gap", "title": "Các lỗi thường gặp và cách xử lý (troubleshooting)" },
-        { "num": 33, "label": "Phụ lục C", "slug": "appendix-c-tai-lieu-tham-khao", "title": "Tài liệu tham khảo & cộng đồng" }
+        { "num": 31, "label": "Phụ lục A", "slug": "appendix-a-best-practices", "title": "Best practices & checklist automation test",
+          "summary": "Danh sách rà soát trước khi coi một test, hay cả bộ test, là xong." },
+        { "num": 32, "label": "Phụ lục B", "slug": "appendix-b-loi-thuong-gap", "title": "Các lỗi thường gặp và cách xử lý (troubleshooting)",
+          "summary": "Tra theo triệu chứng, tìm ra nguyên nhân và chương giải thích." },
+        { "num": 33, "label": "Phụ lục C", "slug": "appendix-c-tai-lieu-tham-khao", "title": "Tài liệu tham khảo & cộng đồng",
+          "summary": "Tài liệu chính thức, cộng đồng, và hướng học tiếp sau cuốn sách." }
       ]
     }
   ]

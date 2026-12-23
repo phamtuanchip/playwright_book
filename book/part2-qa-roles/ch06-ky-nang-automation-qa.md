@@ -10,6 +10,14 @@
 > duy khác nhau (`bad-example.spec.ts` vs `good-example.spec.ts`), với 5 vấn đề được đánh số đối
 > chiếu trực tiếp.
 
+## Câu chuyện: test xanh suốt ba tuần
+
+Có một test tên `dang nhap` trong repo của team, xanh liên tục ba tuần. Rồi một hôm khách gọi: không ai đăng nhập được từ tối qua. Test vẫn xanh.
+
+Hà mở file ra. Dòng cuối là `expect(page.url()).toBeTruthy()`. Trang nào chẳng có URL, kể cả trang báo lỗi. Test này không thể đỏ, dù đăng nhập có chạy hay không.
+
+Tệ hơn việc không có test là có một test làm mọi người yên tâm sai. Trong chương này bạn sẽ đọc chính đoạn code ấy, tìm ra năm vấn đề, rồi xem bản viết lại.
+
 ## 6.1. Bốn nhóm kỹ năng cốt lõi
 
 ```mermaid
@@ -60,6 +68,17 @@ lặp lại. Một suite test viết tệ (như `bad-example.spec.ts`) gây ra h
   ứng dụng không đổi — tốn thời gian sửa test thay vì phát hiện lỗi thật.
 - **Bảo trì cực khổ** (Vấn đề 4): sửa một domain/URL phải sửa ở hàng chục nơi, dễ sót.
 
+## Góc chuyên sâu: bốn câu hỏi khi review một test
+
+Chuyên môn thể hiện rõ nhất khi đọc test của người khác. Bốn câu hỏi, theo thứ tự quan trọng:
+
+1. **Test này có thể đỏ không?** Hình dung tính năng hỏng hoàn toàn. Nếu test vẫn xanh, mọi câu còn lại không cần hỏi nữa.
+2. **Đỏ thì có biết vì sao không?** Tên test nên đọc như một câu: ai, làm gì, thấy gì. So sánh `dang nhap sai` với `TC-02: đăng nhập thất bại với sai mật khẩu`.
+3. **Sửa gì ở sản phẩm thì test vỡ?** Vỡ vì hành vi đổi là đúng. Vỡ vì đổi tên class là phí công.
+4. **Chạy một mình có pass không?** Nếu cần test khác chạy trước, nó sẽ hỏng ngay khi bật chạy song song.
+
+Một chi tiết dễ nhầm trong ví dụ: `isVisible()` trả kết quả **ngay lập tức**, không chờ. Vì vậy `expect(await locator.isVisible()).toBe(true)` hay flaky, còn `await expect(locator).toBeVisible()` tự thử lại cho tới khi đúng hoặc hết giờ. Hai dòng trông gần như nhau nhưng độ tin cậy khác hẳn. Chương 14 giải thích cơ chế.
+
 ## Bài tập
 
 1. Đọc kỹ cả hai file trong `code/ch06-ky-nang-automation-qa/`, với mỗi "Vấn đề N", tự giải thích
@@ -69,6 +88,20 @@ lặp lại. Một suite test viết tệ (như `bad-example.spec.ts`) gây ra h
    tương ứng ở good-example có bị ảnh hưởng không? Vì sao?
 3. Tự đánh giá bản thân theo 4 nhóm kỹ năng ở mục 6.1 (thang điểm 1-5) — nhóm nào bạn cần rèn luyện
    thêm nhất trước khi bước vào Phần III–IV?
+
+## Lời giải tham khảo
+
+**Bài 1.** Diễn đạt bằng lời, không dùng thuật ngữ:
+
+1. Chờ cứng 2 giây: máy chậm thì thiếu, máy nhanh thì phí. Mình cần chờ *một điều xảy ra*, không phải chờ *đồng hồ*.
+2. Tìm ô theo vị trí trong trang: thêm một khung bọc ngoài là hỏng, dù người dùng không thấy gì khác.
+3. Kiểm tra "có URL": luôn đúng nên không kiểm gì cả.
+4. Chép lại các bước: đổi địa chỉ là phải sửa nhiều nơi, sót một nơi là có test sai.
+5. Dựa vào test trước: thứ tự đổi là kết quả đổi.
+
+**Bài 2.** `page.locator("div.form > button.btn.btn-primary")` sẽ vỡ, xuất hiện ở cả hai test nên phải sửa hai chỗ. Trong bản tốt, `getByRole("button", { name: "Đăng nhập" })` không bị ảnh hưởng: nó tìm theo vai trò và chữ trên nút, là những thứ người dùng thấy, còn class thì không. Ngược lại, nếu đổi chữ thành "Vào hệ thống", bản tốt sẽ đỏ. Điều đó hợp lý, vì người dùng thấy thay đổi thật.
+
+**Bài 3.** Không có điểm đúng sai. Gợi ý cách dùng kết quả: nhóm nào dưới 3 thì gắn với một chương cụ thể. Yếu thiết kế test case thì đọc lại Chương 3 và làm bảng quyết định. Yếu code thì làm kỹ bài tập Chương 11 tới 16. Yếu CI/CD thì để ý Chương 19. Chấm lại sau khi đọc xong Phần IV.
 
 ## Lỗi thường gặp
 

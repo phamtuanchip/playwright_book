@@ -12,6 +12,7 @@
   },
   "include": [
     "tests/**/*.ts",
+    "solutions/**/*.ts",
     "pages/**/*.ts",
     "utils/**/*.ts",
     "fixtures.ts",

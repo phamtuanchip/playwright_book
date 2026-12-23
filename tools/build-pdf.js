@@ -1,155 +1,68 @@
 // Build script: book/*.md -> release/automation-testing-voi-playwright.pdf
 // Không ghi vào dist/: bản PDF đã phát hành ở đó phải giữ nguyên. CI chỉ chạy script này khi có tag.
-// Gộp toàn bộ chương thành MỘT trang HTML dài (bìa + mục lục + từng chương ngắt
-// trang), dùng Puppeteer (Chromium headless) render Mermaid/highlight.js rồi in
-// ra PDF — không cần Pandoc/LaTeX, tái sử dụng đúng nguồn Markdown như bản HTML.
+// Gộp bìa, mục lục và mọi chương thành MỘT trang HTML rồi dùng Puppeteer in ra PDF, chung cách
+// dựng chương (render.js) và chung bộ mặt (book.css + print.css) với bản web.
 "use strict";
 
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 const puppeteer = require("puppeteer");
-const MarkdownIt = require("markdown-it");
+const { ROOT, MANIFEST, chapters, esc, numberedTitle, renderChapter, opener, cover } = require("./render");
 
-const ROOT = path.resolve(__dirname, "..");
-const BOOK_DIR = path.join(ROOT, "book");
 const OUT_DIR = path.join(ROOT, "release");
-const MANIFEST = JSON.parse(fs.readFileSync(path.join(BOOK_DIR, "manifest.json"), "utf8"));
 const PDF_PATH = path.join(OUT_DIR, "automation-testing-voi-playwright.pdf");
-
-const md = new MarkdownIt({ html: true, linkify: true, typographer: false });
-
-// Cùng cách xử lý fence ```mermaid như tools/build.js — giữ nhất quán giữa bản
-// web và bản in, dù đây là bản dựng riêng cho PDF.
-const defaultFence = md.renderer.rules.fence || function (tokens, idx, options, env, self) {
-  return self.renderToken(tokens, idx, options);
-};
-md.renderer.rules.fence = function (tokens, idx, options, env, self) {
-  const token = tokens[idx];
-  const lang = (token.info || "").trim().split(/\s+/)[0];
-  if (lang === "mermaid") {
-    return `<pre class="mermaid">\n${md.utils.escapeHtml(token.content)}</pre>\n`;
-  }
-  return defaultFence(tokens, idx, options, env, self);
-};
-
-function chapterMdPath(partId, slug) {
-  return path.join(BOOK_DIR, partId, `${slug}.md`);
-}
-
-function numberedTitle(ch) {
-  return ch.label ? `${ch.label} — ${ch.title}` : `Chương ${ch.num}. ${ch.title}`;
-}
-
-function buildCoverHtml() {
-  return `<section class="pdf-cover">
-    <h1>${md.utils.escapeHtml(MANIFEST.title)}</h1>
-    <p class="pdf-subtitle">${md.utils.escapeHtml(MANIFEST.subtitle)}</p>
-  </section>`;
-}
-
-function buildTocHtml() {
-  let html = `<section class="pdf-toc"><h1>Mục lục</h1>`;
-  for (const part of MANIFEST.parts) {
-    html += `<h2>${md.utils.escapeHtml(part.title)}</h2><ul>`;
-    for (const ch of part.chapters) {
-      html += `<li><a href="#${ch.slug}">${md.utils.escapeHtml(numberedTitle(ch))}</a></li>`;
-    }
-    html += `</ul>`;
-  }
-  html += `</section>`;
-  return html;
-}
-
-function buildChaptersHtml() {
-  let html = "";
-  let missing = [];
-  for (const part of MANIFEST.parts) {
-    html += `<section class="pdf-part-divider"><h1>${md.utils.escapeHtml(part.title)}</h1></section>`;
-    for (const ch of part.chapters) {
-      const mdPath = chapterMdPath(part.id, ch.slug);
-      if (!fs.existsSync(mdPath)) {
-        missing.push(ch.slug);
-        continue;
-      }
-      const src = fs.readFileSync(mdPath, "utf8");
-      const body = md.render(src);
-      html += `<section class="pdf-chapter" id="${ch.slug}">${body}</section>`;
-    }
-  }
-  if (missing.length > 0) {
-    console.log(`(bỏ qua ${missing.length} chương chưa có file: ${missing.join(", ")})`);
-  }
-  return html;
-}
+const VERSION = process.env.GITHUB_REF_TYPE === "tag" ? process.env.GITHUB_REF_NAME : `v${require("../package.json").version} (bản nháp)`;
+const CDN = "https://cdnjs.cloudflare.com/ajax/libs";
+const read = (name) => fs.readFileSync(path.join(__dirname, name), "utf8");
 
 function buildFullHtml() {
-  const css = fs.readFileSync(path.join(__dirname, "pdf-style.css"), "utf8");
-  return `<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<title>${md.utils.escapeHtml(MANIFEST.title)}</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"></script>
-<style>${css}</style>
-</head>
-<body>
-${buildCoverHtml()}
-${buildTocHtml()}
-${buildChaptersHtml()}
-</body>
-</html>`;
+  const fonts = read("fonts.css").replace(/url\(fonts\//g, `url(${pathToFileURL(path.join(__dirname, "fonts")).href}/`);
+  let toc = '<nav class="toc"><h1>Mục lục</h1>';
+  let body = "";
+  for (const ch of chapters) {
+    if (ch === chapters.find((c) => c.part === ch.part)) toc += `<div class="toc-part">${esc(ch.part.title)}</div>`;
+    toc += `<div class="toc-item"><a href="#${ch.slug}">${esc(numberedTitle(ch))}</a></div>`;
+    const { html, title } = renderChapter(ch, { link: (to) => `#${to.slug}`, idPrefix: `${ch.slug}--` });
+    // Trên giấy không bấm mở được, nên lời giải luôn mở sẵn.
+    body += `<section class="chapter" id="${ch.slug}">${opener(ch, title)}<article class="prose">${html.replace(/<details>/g, "<details open>")}</article></section>`;
+  }
+  toc += "</nav>";
+  return `<!doctype html><html lang="vi" data-theme="light"><head><meta charset="utf-8"><title>${esc(MANIFEST.title)}</title>
+<style>${fonts}${read("book.css")}${read("print.css")}</style>
+<script src="${CDN}/highlight.js/11.9.0/highlight.min.js"></script><script src="${CDN}/mermaid/10.9.1/mermaid.min.js"></script></head>
+<body class="print">${cover()}<p class="cover-version">Phiên bản ${esc(VERSION)}</p>${toc}${body}</body></html>`;
 }
 
 async function main() {
-  const html = buildFullHtml();
   const tmpDir = path.join(ROOT, ".pdf-build-tmp");
   fs.mkdirSync(tmpDir, { recursive: true });
-  const tmpHtmlPath = path.join(tmpDir, "print.html");
-  fs.writeFileSync(tmpHtmlPath, html, "utf8");
+  const tmpHtml = path.join(tmpDir, "print.html");
+  fs.writeFileSync(tmpHtml, buildFullHtml(), "utf8");
 
   const browser = await puppeteer.launch();
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(120000);
-    await page.goto("file:///" + tmpHtmlPath.replace(/\\/g, "/"), {
-      waitUntil: "networkidle0",
-      timeout: 120000,
-    });
-
-    await page.evaluate(() => {
-      if (window.hljs) window.hljs.highlightAll();
-    });
-
+    await page.goto(pathToFileURL(tmpHtml).href, { waitUntil: "networkidle0", timeout: 120000 });
     await page.evaluate(async () => {
-      if (window.mermaid) {
-        window.mermaid.initialize({ startOnLoad: false, theme: "default", securityLevel: "loose" });
-        await window.mermaid.run({ querySelector: ".mermaid" });
-      }
+      // Bản in mà thiếu màu code hay sơ đồ là bản hỏng: báo lỗi thay vì phát hành.
+      if (!window.hljs || !window.mermaid) throw new Error("Không tải được highlight.js hoặc mermaid từ CDN");
+      document.querySelectorAll('.code code[class^="language-"]').forEach((c) => {
+        if (window.hljs.getLanguage(c.className.replace("language-", ""))) window.hljs.highlightElement(c);
+      });
+      await document.fonts.load("500 16px 'Be Vietnam Pro'", "Kiểm thử");
+      window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict", fontFamily: "'Be Vietnam Pro', sans-serif" });
+      await window.mermaid.run({ querySelector: ".mermaid" });
+      document.querySelectorAll(".canvas").forEach((c) => { c.dataset.ready = ""; });
+      await document.fonts.ready;
     });
-
-    // Chờ layout ổn định sau khi Mermaid vừa chèn SVG vào DOM (kích thước thật
-    // của SVG chỉ chốt sau một vài khung hình).
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
     fs.mkdirSync(OUT_DIR, { recursive: true });
-    await page.pdf({
-      path: PDF_PATH,
-      format: "A4",
-      printBackground: true,
-      margin: { top: "18mm", bottom: "16mm", left: "16mm", right: "16mm" },
-      displayHeaderFooter: true,
-      headerTemplate: "<div></div>",
-      footerTemplate: `<div style="font-size:8px; width:100%; text-align:center; color:#999;">
-        <span class="pageNumber"></span> / <span class="totalPages"></span>
-      </div>`,
-    });
+    await page.pdf({ path: PDF_PATH, preferCSSPageSize: true, printBackground: true, outline: true, timeout: 180000 });
   } finally {
     await browser.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
-
   const sizeMb = (fs.statSync(PDF_PATH).size / (1024 * 1024)).toFixed(1);
   console.log(`Đã tạo PDF: ${path.relative(ROOT, PDF_PATH)} (${sizeMb} MB)`);
 }

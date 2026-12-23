@@ -9,6 +9,16 @@
 
 > Ví dụ mẫu: `code/ch01-sdlc/test-case-list-login.md` — một bộ test case hoàn chỉnh cho tính năng đăng nhập, viết ra *trước khi* code được viết (đúng tinh thần shift-left ở mục 1.3). Đọc song song với mục 1.4 để thấy rõ QA tham gia sớm như thế nào trong thực tế.
 
+## Câu chuyện: câu hỏi hỏi muộn hai tuần
+
+Hà vừa chuyển từ lập trình sang làm QA. Việc đầu tiên của cô là kiểm thử form đăng nhập mà Dũng đã viết xong. Mọi thứ chạy trơn tru cho tới khi Hà hỏi một câu rất bình thường: "Nhập sai mật khẩu mãi thì sao?"
+
+Dũng ngẩn ra. Yêu cầu không nói gì, nên hệ thống cho thử không giới hạn. Chị Mai, người phụ trách sản phẩm, xác nhận ngay là phải khoá sau 5 lần. Sửa thì được, nhưng giờ phải thêm cột đếm trong dữ liệu, thêm trạng thái khoá ở API, thêm thông báo trên màn hình. Nếu câu hỏi ấy được đặt ra trong buổi đọc yêu cầu, nó chỉ tốn một dòng chữ.
+
+Chương này trả lời câu hỏi mà Hà mang về nhà tối hôm đó: QA nên có mặt từ lúc nào?
+
+> Hà, Dũng, Phúc, chị Mai và chị Ngân là nhân vật hư cấu, đi cùng bạn suốt sách. Còn các lỗi về code mà họ gặp đều tái hiện được trên demo app trong repo.
+
 ## 1.1. Vì sao lập trình viên cần hiểu SDLC?
 
 Nếu bạn đã biết lập trình, bạn quen với việc viết code, chạy thử, commit, và push. Nhưng viết một tính năng chạy được chỉ là một mắt xích nhỏ trong một quy trình lớn hơn nhiều — quy trình đó được gọi là **SDLC (Software Development Life Cycle — Vòng đời phát triển phần mềm)**.
@@ -105,6 +115,20 @@ Giả sử team đang xây một tính năng đăng nhập cho web app. Vai trò
 
 **Xem ví dụ chi tiết:** `code/ch01-sdlc/test-case-list-login.md` là bộ test case thật, viết theo đúng format một QA sẽ dùng trong công việc (ID, tiền điều kiện, các bước, kết quả mong đợi) — đây chính là "sản phẩm đầu ra" của bước Requirement/Development ở trên, và là input trực tiếp để viết automation test bằng Playwright sau này (Phần IV).
 
+## Góc chuyên sâu: đọc bảng "Cost of Defect" cho đúng
+
+Các con số 1x, 5x, 100x ở mục 1.3 được trích dẫn rất rộng rãi, nhưng nên coi chúng là **minh hoạ cho xu hướng**, không phải hằng số đo được ở mọi dự án. Một team deploy mười lần mỗi ngày và quay lui trong hai phút sẽ có đường chi phí thoải hơn nhiều so với một team phát hành phần mềm nhúng mỗi năm một lần.
+
+Phần đáng tin là cơ chế phía sau: lỗi càng ở lâu, càng nhiều thứ được xây lên trên nó. Với lỗi "không khoá tài khoản", thứ phải sửa tăng dần như sau:
+
+| Phát hiện lúc | Những gì phải sửa |
+|---|---|
+| Đọc yêu cầu | Một dòng trong tài liệu |
+| Đang code | Hàm đăng nhập và test của nó |
+| Đã lên production | Code, dữ liệu, thông báo cho người dùng, và rà xem có tài khoản nào đã bị dò mật khẩu |
+
+Từ đó có hai hướng giảm chi phí, không phải một. **Shift-left** tìm lỗi sớm hơn. **Shift-right** (theo dõi lỗi trên production, bật tính năng cho từng nhóm nhỏ, quay lui nhanh) làm cho lỗi lọt lưới rẻ hơn. Team tốt làm cả hai, vì không có bộ test nào bắt được mọi thứ.
+
 ## Bài tập
 
 1. Chọn một tính năng bất kỳ mà bạn từng code (ví dụ: form đăng ký, giỏ hàng, tìm kiếm...).
@@ -112,6 +136,33 @@ Giả sử team đang xây một tính năng đăng nhập cho web app. Vai trò
 3. Với mỗi giai đoạn, viết ra: "Nếu có QA tham gia ở đây, họ sẽ làm gì và có thể phát hiện lỗi gì?"
 4. Tham khảo format ở `code/ch01-sdlc/test-case-list-login.md`, tự viết một bộ test case tương tự (tối thiểu 5 test case) cho tính năng bạn đã chọn.
 5. Đánh dấu giai đoạn nào theo bạn là **quá trễ** để phát hiện lỗi nếu chỉ test ở đó — so sánh với nguyên lý "Cost of Defect" ở mục 1.3.
+
+## Lời giải tham khảo
+
+Bài này không có đáp án duy nhất. Dưới đây là một lời giải mẫu cho tính năng **giỏ hàng**.
+
+**Bài 1, 2, 3.**
+
+| Giai đoạn | QA làm gì | Lỗi có thể bắt được |
+|---|---|---|
+| Requirement | Hỏi: hết hàng khi đang nằm trong giỏ thì sao? Số lượng tối đa? | Yêu cầu thiếu trường hợp |
+| Design | Đọc API thêm vào giỏ, xem màn hình giỏ rỗng | Thiếu trạng thái rỗng, thiếu mã lỗi |
+| Development | Chuẩn bị test case, đọc unit test tính tiền | Làm tròn sai, giảm giá quá 100% |
+| Testing | Chạy luồng thêm, sửa, xoá | Tổng tiền không cập nhật |
+| Deployment | Smoke test: thêm một món vào giỏ | Cấu hình sai trên môi trường thật |
+| Maintenance | Chạy lại regression khi đổi giao diện | Tính năng cũ hỏng vì thay đổi mới |
+
+**Bài 4.** Năm test case tối thiểu, mỗi cái có kết quả đo được:
+
+| ID | Dữ liệu vào | Kết quả mong đợi |
+|---|---|---|
+| GH-01 | Thêm 1 món giá 100.000 đ | Giỏ hiện 1 món, tổng 100.000 đ |
+| GH-02 | Đổi số lượng từ 1 thành 3 | Tổng 300.000 đ, không cần tải lại trang |
+| GH-03 | Nhập số lượng 0 | Báo "Số lượng phải từ 1", tổng giữ nguyên |
+| GH-04 | Xoá món cuối cùng | Hiện "Giỏ hàng trống", nút Thanh toán bị vô hiệu hoá |
+| GH-05 | Món hết hàng khi đang ở trong giỏ | Báo món nào hết, không cho thanh toán |
+
+**Bài 5.** Với GH-05, phát hiện ở bước Testing đã là muộn: phải sửa cả API, màn hình và luồng thanh toán. Câu hỏi về hàng hết thuộc về bước Requirement. Cách tự kiểm: nếu lỗi sinh ra từ *hiểu sai yêu cầu* thì mọi giai đoạn sau Requirement đều là trễ.
 
 ## Lỗi thường gặp
 
